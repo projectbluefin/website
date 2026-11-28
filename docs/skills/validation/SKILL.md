@@ -36,9 +36,8 @@ Do not run the full application suite for documentation-only changes.
    `npm install` to guarantee byte-for-byte fidelity with `package-lock.json`.
 8. For live-data cache updates, keep the cached file path list identical in order and content across `update-content.yml` (restore and save), `deploy.yml` (restore), and `preview.yml` (restore).
 9. When modifying a Vue component under `src/components/`, check `src/tests/` for existing component unit tests and keep test assertions aligned with the runtime contract.
-10. When source-based CSS tests assert a declaration inside a rule, bound the pattern to that rule's closing brace and include the complete declaration so later rules or partial values cannot make a broken test pass.
-11. For CI concurrency changes, keep pull-request runs grouped by PR and non-PR runs unique; `scripts/tests/workflow-concurrency.test.ts` checks cancellation and group isolation. Assert the parsed YAML expressions directly instead of executing them as JavaScript.
-12. For an ESLint or `@antfu/eslint-config` upgrade, move both packages in one
+10. For CI concurrency changes, keep pull-request runs grouped by PR and non-PR runs unique; `scripts/tests/workflow-concurrency.test.ts` checks cancellation and group isolation. Assert the parsed YAML expressions directly instead of executing them as JavaScript.
+11. For an ESLint or `@antfu/eslint-config` upgrade, move both packages in one
     change (each major of the config pins the ESLint major it accepts), and
     check that `npm run lint:fix` changed only layout: compare each touched
     file with all whitespace stripped against `HEAD`. Turn off a new rule
@@ -47,8 +46,8 @@ Do not run the full application suite for documentation-only changes.
     the reformat carry it. Lore bodies render Markdown heading markers as
     literal text, so a `markdown/heading-increment` fix changes what the
     audience reads; keep it to the marker itself.
-13. Renovate's npm pin (`constraints.npm` in `renovate.json`) must match the npm CI runs, which is the one bundled with Node (`node-version: '26'` → npm 11). With npm 12, Renovate's lock-file updates failed (#1009, `EALLOWREMOTE`). Renovate doesn't offer updates to the pin, so a Node major PR that brings a newer npm fails `scripts/tests/npm-constraint.test.ts` with the exact value to set. Fix it by raising `constraints.npm` in that same PR, not by editing or skipping the test.
-14. For CI alert workflow edits, add a `scripts/tests/ci-alert-*.test.ts` vitest test that loads `.github/workflows/ci-alert.yml` and asserts on the step shell; run the actual jq filter from the workflow against fixtures rather than re-implementing the filter in JavaScript. `gh api` defaults to POST once any `-f` field is passed, so the unsupported `-G` shorthand aborts with "unknown shorthand flag: 'G'" before the request is sent — replace it with `--method GET`, and let the test assert both that `-G` is gone and that `--method GET` is present.
+12. Renovate's npm pin (`constraints.npm` in `renovate.json`) must match the npm CI runs, which is the one bundled with Node (`node-version: '26'` → npm 11). With npm 12, Renovate's lock-file updates failed (#1009, `EALLOWREMOTE`). Renovate doesn't offer updates to the pin, so a Node major PR that brings a newer npm fails `scripts/tests/npm-constraint.test.ts` with the exact value to set. Fix it by raising `constraints.npm` in that same PR, not by editing or skipping the test.
+13. For CI alert workflow edits, add a `scripts/tests/ci-alert-*.test.ts` vitest test that loads `.github/workflows/ci-alert.yml` and asserts on the step shell; run the actual jq filter from the workflow against fixtures rather than re-implementing the filter in JavaScript. `gh api` defaults to POST once any `-f` field is passed, so the unsupported `-G` shorthand aborts with "unknown shorthand flag: 'G'" before the request is sent — replace it with `--method GET`, and let the test assert both that `-G` is gone and that `--method GET` is present.
 
 Documentation-only check:
 
