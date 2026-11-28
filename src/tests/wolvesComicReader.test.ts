@@ -187,7 +187,7 @@ describe('wolvesComicReader', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/components/wolves/WolvesComicReader.vue'), 'utf8')
 
     expect(source).toMatch(
-      /\.comic-reader-section--fast-crossfade[\s\S]*?\.comic-viewport[\s\S]*?backdrop-filter: none/,
+      /\.comic-reader-section--fast-crossfade \{[^}]*\.comic-viewport[^{}]*\{\s*backdrop-filter: none;/,
     )
   })
 
