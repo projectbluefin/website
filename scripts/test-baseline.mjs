@@ -73,9 +73,9 @@ if (!report || typeof report !== 'object' || !Array.isArray(report.testResults))
 const cwd = `${process.cwd()}/`
 
 const current = new Set()
-// Files that failed to run to completion (load/setup/hook error), reported a
-// file-level error message, or had a nameless failed assertion with no named
-// failed assertion in the same file.
+// Files that failed to run to completion: any file-level load/setup/hook
+// error (even alongside named failures), or a failed / nameless-failure file
+// with no completed failed assertion to explain it.
 const unexplained = []
 for (const file of report.testResults) {
   let named = 0
