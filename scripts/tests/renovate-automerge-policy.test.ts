@@ -23,9 +23,17 @@ const UPDATE_TYPES = [
   'pinDigest',
 ] as const
 
+// Only these updates may ever set automerge: true. Any other update type,
+// including ones Renovate adds later, is a violation.
+const AUTOMERGE_UPDATE_TYPES: Record<string, true> = {
+  pin: true,
+  pinDigest: true,
+}
+
 // A rule that also selects by manager, dep type or name cannot be evaluated
-// for an update type alone. None of them is expected to set automerge, so the
-// test fails if one starts to instead of silently ignoring it.
+// for an update type alone, so effectiveAutomerge skips it. The second test
+// below makes sure it cannot hide an automerge decision: such a rule may only
+// enable automerge for AUTOMERGE_UPDATE_TYPES.
 const OTHER_SELECTORS = [
   'matchManagers',
   'matchDepTypes',
@@ -61,6 +69,17 @@ describe('renovate automerge policy', () => {
         `automerge for ${updateType} updates`,
       ).toBe(updateType === 'pin' || updateType === 'pinDigest')
     }
+  })
+
+  it('never enables automerge for a non-pin update, including in a narrower rule', () => {
+    const offenders = rules.filter(rule =>
+      rule.automerge === true
+      && (rule.matchUpdateTypes ?? UPDATE_TYPES).some(updateType => !AUTOMERGE_UPDATE_TYPES[updateType]),
+    )
+    expect(
+      offenders.map(rule => rule.description ?? JSON.stringify(rule)),
+      'renovate.json has a rule that enables automerge for updates other than pin/pinDigest',
+    ).toEqual([])
   })
 
   it('disables automerge for major, minor, patch and digest in one override rule', () => {
