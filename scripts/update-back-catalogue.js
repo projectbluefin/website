@@ -123,6 +123,9 @@ const TRACK_METADATA_OVERRIDES = {
   'IOBYFzxfbU0': { artist: 'Plush' },
   'r6L-GUOAhGo': { artist: 'MAPHRA' },
   '_HGZBLdn9_c': { artist: 'Ice Cube' },
+  'qQlN9gt2AhA': { artist: 'Public Enemy' },
+  'jRJKjiCtVco': { artist: 'Public Enemy' },
+  'HdOhwPovkHI': { artist: 'Ice Cube' },
   'Ma440BTErHw': { title: 'I Don\'t Like Mondays', artist: 'Tori Amos' },
   'Z6VpX-feA2M': { title: 'Quad Machine', artist: 'Sonic Mayhem' },
   // The band's own channel name carries the expansion in parentheses; the
