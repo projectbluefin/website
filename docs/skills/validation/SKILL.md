@@ -110,7 +110,7 @@ npm run build
 | "The suite is red anyway, so this failure is expected." | `test:gate` judges against a recorded baseline. Re-derive the count from `tests/known-failures.txt`; never decide safety from a bare `test:run`. |
 | "The deploy is green, so my change is live." | Match the SHA. A green run for a different commit says nothing about yours. |
 | "My change is missing from the browser, so the code is wrong." | Identify the process on the port first. A stale `vite preview` serves a frozen `dist/` and never hot-reloads. |
-| "Nothing references this file, so it is dead code." | `WolvesComicReader.vue` serves eleven non-Wolves albums. A `/wolves/` smoke test will not notice their loss. |
+| "Nothing references this file, so it is dead code." | `WolvesComicReader.vue` serves non-Wolves albums too. A `/wolves/` smoke test will not notice their loss. |
 
 ## Red Flags
 

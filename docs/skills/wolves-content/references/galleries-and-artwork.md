@@ -34,8 +34,11 @@ the attribute intact.
 
 ## The back catalogue draws one unweighted pool, not a curated-versus-CNCF mix
 
-The eleven album experiences in `public/experiences/catalogue.json` share a
-single slide pool, ordered by `src/data/back-catalogue-order.ts`:
+The album experiences in `public/experiences/catalogue.json` share a single
+slide pool, ordered by `src/data/back-catalogue-order.ts`:
+
+The catalogue grows: derive its current size from the manifest rather than
+repeating a fixed count in documentation.
 
 | Pool | Source | Approx. |
 |---|---|---|
