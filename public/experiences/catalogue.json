@@ -1,6 +1,322 @@
 {
   "experiences": [
     {
+      "id": "PLUbqEYtoZhoI",
+      "title": "Bluefin and the Dueling Worlds",
+      "subtitle": "The heart and mind. Not united.",
+      "artwork": "experiences/PLUbqEYtoZhoI.jpg",
+      "segments": [
+        {
+          "id": "NVXXBBCyZ5Y",
+          "kind": "youtube",
+          "youtubeId": "NVXXBBCyZ5Y",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Anarchy-X",
+          "artist": "Queensrÿche",
+          "artwork": "https://i.ytimg.com/vi/NVXXBBCyZ5Y/hqdefault.jpg",
+          "durationSeconds": 88
+        },
+        {
+          "id": "Dm6YIoaG4LE",
+          "kind": "youtube",
+          "youtubeId": "Dm6YIoaG4LE",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Entre Nous",
+          "artist": "Rush",
+          "artwork": "https://i.ytimg.com/vi/Dm6YIoaG4LE/hqdefault.jpg",
+          "durationSeconds": 278
+        },
+        {
+          "id": "qQlN9gt2AhA",
+          "kind": "youtube",
+          "youtubeId": "qQlN9gt2AhA",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Can't Truss It",
+          "artist": "Public Enemy",
+          "artwork": "https://i.ytimg.com/vi/qQlN9gt2AhA/hqdefault.jpg",
+          "durationSeconds": 322
+        },
+        {
+          "id": "0jRafVKRg18",
+          "kind": "youtube",
+          "youtubeId": "0jRafVKRg18",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "The Trees",
+          "artist": "Rush",
+          "artwork": "https://i.ytimg.com/vi/0jRafVKRg18/hqdefault.jpg",
+          "durationSeconds": 285
+        },
+        {
+          "id": "zqAZP0aZGvg",
+          "kind": "youtube",
+          "youtubeId": "zqAZP0aZGvg",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Spreading The Disease",
+          "artist": "Queensrÿche",
+          "artwork": "https://i.ytimg.com/vi/zqAZP0aZGvg/hqdefault.jpg",
+          "durationSeconds": 248
+        },
+        {
+          "id": "4Hp2IsN6tdM",
+          "kind": "youtube",
+          "youtubeId": "4Hp2IsN6tdM",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Witch Hunt",
+          "artist": "Rush",
+          "artwork": "https://i.ytimg.com/vi/4Hp2IsN6tdM/hqdefault.jpg",
+          "durationSeconds": 286
+        },
+        {
+          "id": "jRJKjiCtVco",
+          "kind": "youtube",
+          "youtubeId": "jRJKjiCtVco",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Fight The Power",
+          "artist": "Public Enemy",
+          "artwork": "https://i.ytimg.com/vi/jRJKjiCtVco/hqdefault.jpg",
+          "durationSeconds": 283
+        },
+        {
+          "id": "YSZf0yIx1ec",
+          "kind": "youtube",
+          "youtubeId": "YSZf0yIx1ec",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Red Sector A",
+          "artist": "Rush",
+          "artwork": "https://i.ytimg.com/vi/YSZf0yIx1ec/hqdefault.jpg",
+          "durationSeconds": 310
+        },
+        {
+          "id": "QquQkSNHdes",
+          "kind": "youtube",
+          "youtubeId": "QquQkSNHdes",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Peace Sells",
+          "artist": "Megadeth",
+          "artwork": "https://i.ytimg.com/vi/QquQkSNHdes/hqdefault.jpg",
+          "durationSeconds": 245
+        },
+        {
+          "id": "BFl9F_ZsFIM",
+          "kind": "youtube",
+          "youtubeId": "BFl9F_ZsFIM",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Nobody's Hero",
+          "artist": "Rush",
+          "artwork": "https://i.ytimg.com/vi/BFl9F_ZsFIM/hqdefault.jpg",
+          "durationSeconds": 295
+        },
+        {
+          "id": "HdOhwPovkHI",
+          "kind": "youtube",
+          "youtubeId": "HdOhwPovkHI",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Check Yo Self",
+          "artist": "Ice Cube",
+          "artwork": "https://i.ytimg.com/vi/HdOhwPovkHI/hqdefault.jpg",
+          "durationSeconds": 237
+        },
+        {
+          "id": "If9gFVnmQ8c",
+          "kind": "youtube",
+          "youtubeId": "If9gFVnmQ8c",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Mission",
+          "artist": "Rush",
+          "artwork": "https://i.ytimg.com/vi/If9gFVnmQ8c/hqdefault.jpg",
+          "durationSeconds": 316
+        },
+        {
+          "id": "jfF14Uz7FkY",
+          "kind": "youtube",
+          "youtubeId": "jfF14Uz7FkY",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "The Mission",
+          "artist": "Queensrÿche",
+          "artwork": "https://i.ytimg.com/vi/jfF14Uz7FkY/hqdefault.jpg",
+          "durationSeconds": 348
+        },
+        {
+          "id": "DGp9idyz5NM",
+          "kind": "youtube",
+          "youtubeId": "DGp9idyz5NM",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Mission",
+          "artist": "Ronica & The Blazing Stars",
+          "artwork": "https://i.ytimg.com/vi/DGp9idyz5NM/hqdefault.jpg",
+          "durationSeconds": 365
+        },
+        {
+          "id": "TUZP_l01IIE",
+          "kind": "youtube",
+          "youtubeId": "TUZP_l01IIE",
+          "chapter": "Bluefin and the Dueling Worlds",
+          "title": "Stranger in a Strange Land",
+          "artist": "Iron Maiden",
+          "artwork": "https://i.ytimg.com/vi/TUZP_l01IIE/hqdefault.jpg",
+          "durationSeconds": 347
+        }
+      ]
+    },
+    {
+      "id": "PLVX54_KfdSpU",
+      "title": "Final Form Perfected",
+      "subtitle": "Finally free from her bonds and unable to be contained, Bluefin adapts and thrives.",
+      "artwork": "experiences/PLVX54_KfdSpU.jpg",
+      "segments": [
+        {
+          "id": "-tuMBnNNyiQ",
+          "kind": "youtube",
+          "youtubeId": "-tuMBnNNyiQ",
+          "chapter": "Final Form Perfected",
+          "title": "Wild",
+          "artist": "The Standstills",
+          "artwork": "https://i.ytimg.com/vi/-tuMBnNNyiQ/hqdefault.jpg",
+          "durationSeconds": 166
+        },
+        {
+          "id": "o7MlC_Qrmmc",
+          "kind": "youtube",
+          "youtubeId": "o7MlC_Qrmmc",
+          "chapter": "Final Form Perfected",
+          "title": "Mother",
+          "artist": "Pink Floyd",
+          "artwork": "https://i.ytimg.com/vi/o7MlC_Qrmmc/hqdefault.jpg",
+          "durationSeconds": 335
+        },
+        {
+          "id": "zNiJfHgSyGE",
+          "kind": "youtube",
+          "youtubeId": "zNiJfHgSyGE",
+          "chapter": "Final Form Perfected",
+          "title": "General of the Dark Army",
+          "artist": "Unleash The Archers",
+          "artwork": "https://i.ytimg.com/vi/zNiJfHgSyGE/hqdefault.jpg",
+          "durationSeconds": 460
+        },
+        {
+          "id": "rsp8mM-dYAA",
+          "kind": "youtube",
+          "youtubeId": "rsp8mM-dYAA",
+          "chapter": "Final Form Perfected",
+          "title": "Voices",
+          "artist": "Alice In Chains",
+          "artwork": "https://i.ytimg.com/vi/rsp8mM-dYAA/hqdefault.jpg",
+          "durationSeconds": 343
+        },
+        {
+          "id": "mhearolvG2I",
+          "kind": "youtube",
+          "youtubeId": "mhearolvG2I",
+          "chapter": "Final Form Perfected",
+          "title": "Empire Of Lies",
+          "artist": "Eleine",
+          "artwork": "https://i.ytimg.com/vi/mhearolvG2I/hqdefault.jpg",
+          "durationSeconds": 304
+        },
+        {
+          "id": "6BkbHk0iKZc",
+          "kind": "youtube",
+          "youtubeId": "6BkbHk0iKZc",
+          "chapter": "Final Form Perfected",
+          "title": "Ich will",
+          "artist": "Rammstein",
+          "artwork": "https://i.ytimg.com/vi/6BkbHk0iKZc/hqdefault.jpg",
+          "durationSeconds": 218
+        },
+        {
+          "id": "rOsCLaXI1js",
+          "kind": "youtube",
+          "youtubeId": "rOsCLaXI1js",
+          "chapter": "Final Form Perfected",
+          "title": "By a Monster’s Hand",
+          "artist": "Volbeat",
+          "artwork": "https://i.ytimg.com/vi/rOsCLaXI1js/hqdefault.jpg",
+          "durationSeconds": 223
+        },
+        {
+          "id": "clrgQCQ5ctY",
+          "kind": "youtube",
+          "youtubeId": "clrgQCQ5ctY",
+          "chapter": "Final Form Perfected",
+          "title": "The Art of Shredding",
+          "artist": "Pantera",
+          "artwork": "https://i.ytimg.com/vi/clrgQCQ5ctY/hqdefault.jpg",
+          "durationSeconds": 259
+        },
+        {
+          "id": "7rHjFI2rcFQ",
+          "kind": "youtube",
+          "youtubeId": "7rHjFI2rcFQ",
+          "chapter": "Final Form Perfected",
+          "title": "Narcisista",
+          "artist": "The Warning",
+          "artwork": "https://i.ytimg.com/vi/7rHjFI2rcFQ/hqdefault.jpg",
+          "durationSeconds": 252
+        },
+        {
+          "id": "dOXOV4L-9ek",
+          "kind": "youtube",
+          "youtubeId": "dOXOV4L-9ek",
+          "chapter": "Final Form Perfected",
+          "title": "Starless",
+          "artist": "A Perfect Circle",
+          "artwork": "https://i.ytimg.com/vi/dOXOV4L-9ek/hqdefault.jpg",
+          "durationSeconds": 273
+        },
+        {
+          "id": "4fjhQkJfcOQ",
+          "kind": "youtube",
+          "youtubeId": "4fjhQkJfcOQ",
+          "chapter": "Final Form Perfected",
+          "title": "Dark Chest of Wonders (Instrumental, Remastered)",
+          "artist": "Nightwish",
+          "artwork": "https://i.ytimg.com/vi/4fjhQkJfcOQ/hqdefault.jpg",
+          "durationSeconds": 270
+        },
+        {
+          "id": "R5qJIHERBzk",
+          "kind": "youtube",
+          "youtubeId": "R5qJIHERBzk",
+          "chapter": "Final Form Perfected",
+          "title": "Silksong",
+          "artist": "FlowerLeaf",
+          "artwork": "https://i.ytimg.com/vi/R5qJIHERBzk/hqdefault.jpg",
+          "durationSeconds": 311
+        },
+        {
+          "id": "AmuqbwIOoac",
+          "kind": "youtube",
+          "youtubeId": "AmuqbwIOoac",
+          "chapter": "Final Form Perfected",
+          "title": "Weak Fantasy",
+          "artist": "Nightwish",
+          "artwork": "https://i.ytimg.com/vi/AmuqbwIOoac/hqdefault.jpg",
+          "durationSeconds": 325
+        },
+        {
+          "id": "pI45goRAQhU",
+          "kind": "youtube",
+          "youtubeId": "pI45goRAQhU",
+          "chapter": "Final Form Perfected",
+          "title": "Like A Prayer",
+          "artist": "Dogma",
+          "artwork": "https://i.ytimg.com/vi/pI45goRAQhU/hqdefault.jpg",
+          "durationSeconds": 260
+        },
+        {
+          "id": "F4KeZ_bzGEM",
+          "kind": "youtube",
+          "youtubeId": "F4KeZ_bzGEM",
+          "chapter": "Final Form Perfected",
+          "title": "The Call of Ktulu",
+          "artist": "Fallen Light",
+          "artwork": "https://i.ytimg.com/vi/F4KeZ_bzGEM/hqdefault.jpg",
+          "durationSeconds": 538
+        }
+      ]
+    },
+    {
       "id": "PLDrClbL5OBKY",
       "title": "Harbringer: All Shall Burn",
       "subtitle": "A bright light in the firmament, her heart burns. Their fate is slowly closing in.",
@@ -602,7 +918,7 @@
           "title": "Right Here Right Now",
           "artist": "Jesus Jones",
           "artwork": "https://i.ytimg.com/vi/TN42nLpQvM8/hqdefault.jpg",
-          "durationSeconds": 190
+          "durationSeconds": 330
         },
         {
           "id": "uOzA23ibxjU",

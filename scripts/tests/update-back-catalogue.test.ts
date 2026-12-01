@@ -28,6 +28,42 @@ describe('buildExperience', () => {
 
     expect(experience.segments[0].artist).toBe('Voice of Baceprot')
   })
+
+  it('applies performer overrides for Public Enemy and Ice Cube channel credits', () => {
+    const experience = buildExperience(album, [
+      entry({
+        id: 'qQlN9gt2AhA',
+        title: 'Can\'t Truss It',
+        uploader: 'Channel ZERO',
+        channel: 'Channel ZERO',
+        duration: 322,
+      }),
+      entry({
+        id: 'jRJKjiCtVco',
+        title: 'Fight The Power',
+        uploader: 'Channel ZERO',
+        channel: 'Channel ZERO',
+        duration: 283,
+      }),
+      entry({
+        id: 'HdOhwPovkHI',
+        title: 'Check Yo Self',
+        uploader: 'Ice Cube / Cubevision',
+        channel: 'Ice Cube / Cubevision',
+        duration: 237,
+      }),
+    ])
+
+    expect(experience.segments.map(segment => ({
+      id: segment.id,
+      title: segment.title,
+      artist: segment.artist,
+    }))).toEqual([
+      { id: 'qQlN9gt2AhA', title: 'Can\'t Truss It', artist: 'Public Enemy' },
+      { id: 'jRJKjiCtVco', title: 'Fight The Power', artist: 'Public Enemy' },
+      { id: 'HdOhwPovkHI', title: 'Check Yo Self', artist: 'Ice Cube' },
+    ])
+  })
 })
 
 describe('auditExperience', () => {
