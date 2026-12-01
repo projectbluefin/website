@@ -232,13 +232,13 @@ presentation:
   true), reached through `trackZeroSlides`, which swaps in the Director's Cut
   schedule for the `wolves-directors-cut` profile.
 - `laterTrackPhotos` — Wolves tracks 1 and later.
-- `mixedPhotos` — the eleven albums in `public/experiences/catalogue.json`.
+- `mixedPhotos` — the albums in `public/experiences/catalogue.json`.
 
 `mixedPhotosToUse` only swaps in `trackZeroSlides` when `wolvesExperience` is
 true, so `mixedPhotos` is live for every non-Wolves album. It reads as dead
 legacy code beside the newer Wolves path, and an audit flagged ~113 lines of it
-for deletion; deleting it would have broken eleven experiences while leaving
-`/wolves/experience/` working, so a `/wolves/experience/` smoke test would not
+for deletion; at the time, deleting it would have broken eleven experiences
+while leaving `/wolves/experience/` working, so a `/wolves/experience/` smoke test would not
 have caught it. Check whether the non-Wolves experiences reach a symbol before
 removing it. Likewise
 `isExperimental` is a permanently-true flag, not a licence to delete its branch.
