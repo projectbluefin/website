@@ -12,8 +12,8 @@ import {
   IconRobotExcited,
   IconServerNetwork,
   IconShieldCheck,
-  IconVpn,
 } from '@iconify-prerendered/vue-mdi'
+import { IconPodman, IconTailscale } from './brandIcons'
 
 const baseUrl = import.meta.env.BASE_URL
 
@@ -76,7 +76,7 @@ const cards: SysextCard[] = [
   {
     name: 'Podman',
     href: 'https://podman.io',
-    icon: IconDocker,
+    icon: IconPodman,
     desc: 'Daemonless container engine',
     cncf: 'sandbox'
   },
@@ -90,7 +90,7 @@ const cards: SysextCard[] = [
   {
     name: 'Tailscale',
     href: 'https://tailscale.com',
-    icon: IconVpn,
+    icon: IconTailscale,
     desc: 'Zero-config WireGuard mesh VPN'
   },
   {

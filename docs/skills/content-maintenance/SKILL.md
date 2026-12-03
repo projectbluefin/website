@@ -165,6 +165,19 @@ entire array. Only `en-US` carries `BetaRibbon`; other locales fall back to it.
 The mixin clips itself, so it works inside any positioned container without
 changing that container's `overflow`.
 
+### Server component card icons
+
+The `/server/` "Extend with Industry Standard Components" cards in
+`ServerFeatures.vue` render `card.icon` as a component, so an icon is a data
+value, not markup. Prefer `@iconify-prerendered/vue-mdi`; it covers Docker
+(`IconDocker` is the Docker whale) but has no Podman or Tailscale mark. Those
+come from `src/components/server/brandIcons.ts`, which wraps unmodified
+Simple Icons (CC0) path data in the same 24×24 `currentColor` SVG shape MDI
+renders, so the existing `.app-icon svg` styling applies. Add a new mark there
+and list it in `public/licenses/simple-icons-NOTICE.txt`. Do not use the
+`public/brands/*.svg` files for these cards: `podman.svg` and `docker.svg` are
+wide wordmarks that are unreadable at the 20px icon size.
+
 ## Adding a new locale
 
 `src/locales/schema.ts` bundles locales with `import.meta.glob('./*.json', { eager: true })`,

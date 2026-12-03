@@ -90,4 +90,17 @@ describe('serverFeatures.vue', () => {
       expect(card.find('.app-badge').exists()).toBe(false)
     })
   })
+
+  it('gives Podman, Docker and Tailscale their own icons', () => {
+    const wrapper = mountFeatures()
+
+    const cards = wrapper.findAll('.app-grid')[0].findAll('.app-card')
+    const iconFor = (name: string) => {
+      const card = cards.find(c => c.get('.app-name').text() === name)
+      return card!.get('.app-icon svg').html()
+    }
+
+    const icons = ['Podman', 'Docker', 'Tailscale'].map(iconFor)
+    expect(new Set(icons).size).toBe(3)
+  })
 })
