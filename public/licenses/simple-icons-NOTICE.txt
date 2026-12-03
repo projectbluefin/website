@@ -1,13 +1,14 @@
 Simple Icons brand marks
 ========================
 
-File: src/components/server/brandIcons.ts (IconPodman, IconTailscale)
+File: src/components/server/brandIcons.ts (IconDocker, IconPodman, IconTailscale)
 
 Path data from Simple Icons v16.39.0 (https://simpleicons.org,
 https://github.com/simple-icons/simple-icons), released under CC0 1.0:
 https://creativecommons.org/publicdomain/zero/1.0/
 
 Source paths upstream:
+  icons/docker.svg
   icons/podman.svg
   icons/tailscale.svg
 
@@ -15,6 +16,6 @@ The path data is reproduced UNMODIFIED; only the fill is set to currentColor so
 the marks take the same colour as the neighbouring Material Design Icons on the
 server page's "Extend with Industry Standard Components" cards.
 
-Podman is a trademark of Red Hat, Inc. Tailscale is a trademark of
+Docker is a trademark of Docker, Inc. Podman is a trademark of Red Hat, Inc. Tailscale is a trademark of
 Tailscale Inc. CC0 covers the drawing only, not the trademarks; the marks are
 used solely to identify the projects they link to.

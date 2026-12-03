@@ -169,8 +169,8 @@ changing that container's `overflow`.
 
 The `/server/` "Extend with Industry Standard Components" cards in
 `ServerFeatures.vue` render `card.icon` as a component, so an icon is a data
-value, not markup. Prefer `@iconify-prerendered/vue-mdi`; it covers Docker
-(`IconDocker` is the Docker whale) but has no Podman or Tailscale mark. Those
+value, not markup. Prefer `@iconify-prerendered/vue-mdi`, but its `IconDocker` is the retired
+whale logo and it has no Podman or Tailscale mark. Docker, Podman and Tailscale
 come from `src/components/server/brandIcons.ts`, which wraps unmodified
 Simple Icons (CC0) path data in the same 24×24 `currentColor` SVG shape MDI
 renders, so the existing `.app-icon svg` styling applies. Add a new mark there

@@ -4,7 +4,6 @@ import {
   IconAutorenew,
   IconChip,
   IconDatabase,
-  IconDocker,
   IconKubernetes,
   IconMagnifyScan,
   IconMonitorMultiple,
@@ -13,7 +12,7 @@ import {
   IconServerNetwork,
   IconShieldCheck,
 } from '@iconify-prerendered/vue-mdi'
-import { IconPodman, IconTailscale } from './brandIcons'
+import { IconDocker, IconPodman, IconTailscale } from './brandIcons'
 
 const baseUrl = import.meta.env.BASE_URL
 
