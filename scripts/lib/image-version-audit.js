@@ -127,13 +127,18 @@ export async function verifyRegistry(records, dependencies) {
     // A package that is present but whose version could not be read is not
     // missing: it lands in both missingOptional (no accepted value) and
     // rejected (a candidate existed). Report it separately so the alert can
-    // show the raw value the parser could not read.
+    // show the raw value the parser could not read, and keep it out of
+    // missingOptional so the same field is not also listed as simply missing.
     const unreadableOptional = extraction.missingOptional
       .filter(field => extraction.rejected.some(r => r.field === field))
       .map(field => ({
         field,
         values: extraction.rejected.filter(r => r.field === field).map(r => r.value)
       }))
+    const unreadableFields = new Set(unreadableOptional.map(u => u.field))
+    const missingOptional = extraction.missingOptional.filter(
+      field => !unreadableFields.has(field),
+    )
 
     const evidence = {
       ...identity,
@@ -141,7 +146,7 @@ export async function verifyRegistry(records, dependencies) {
       sbomDigest: collected.sbomDigest,
       sbomSignature: collected.sbomSignature,
       missingRequired: extraction.missingRequired,
-      missingOptional: extraction.missingOptional,
+      missingOptional,
       ambiguousRequired,
       ambiguousOptional,
       unreadableOptional,
@@ -181,7 +186,7 @@ export async function verifyRegistry(records, dependencies) {
       }
       else {
         errorCode = 'missing-optional'
-        detail = `missing optional fields: ${extraction.missingOptional.join(', ')}`
+        detail = `missing optional fields: ${missingOptional.join(', ')}`
       }
       images.push({
         ...evidence,

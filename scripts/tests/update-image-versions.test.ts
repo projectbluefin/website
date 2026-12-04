@@ -191,7 +191,7 @@ describe('verifyRegistry — failure policy', () => {
       values: ['not-a-real-version'],
     })
     // The unreadable field is not swallowed into missingOptional's alert text.
-    expect(result.images[0].missingOptional).toContain('gnome')
+    expect(result.images[0].missingOptional).not.toContain('gnome')
     // Verified values for the packages that could be read are kept.
     expect(result.images[0].values).toEqual({ kernel: '7.0.7' })
   })

@@ -14,8 +14,12 @@
  *   - plain numeric segments:                7.0.7, 6.12.40, 595.71.05
  *   - kernel suffixes like -ogc1, -rc2:      7.1.8-ogc1
  *   - RPM epoch/release:                     1:260.2-1
+ *   - Fedora rollback marker (^really):      1.19.0^really1.18.4-1.fc45 -> 1.18.4-1.fc45
+ *   - Debian pre-release (~) / post-release (^): 1.0~rc1-1, 2.3^20260101git1a2b3c-1
  *
  * Rejects full commit hashes (≥ 40 hex chars with no dots) and non-strings.
+ * A present value matching none of the accepted shapes (e.g. `not-a-real-version`)
+ * is never normalised: the caller reports it as rejected instead.
  *
  * @param {unknown} raw
  * @returns {string|undefined}
