@@ -79,6 +79,13 @@ function evidenceLines(image) {
   if (image.missingOptional?.length) {
     lines.push(`- **Missing optional packages (omitted)**: ${image.missingOptional.join(', ')}`)
   }
+  if (image.unreadableOptional?.length) {
+    const unreadableParts = []
+    for (const f of image.unreadableOptional) {
+      unreadableParts.push(`${f.field} (\`${f.values.join(', ')}\`)`)
+    }
+    lines.push(`- **Unreadable optional packages**: ${unreadableParts.join(', ')}`)
+  }
   lines.push(`- **Last successful verification**: ${image.lastSuccessfulAt ?? 'none recorded'}`)
   return lines
 }

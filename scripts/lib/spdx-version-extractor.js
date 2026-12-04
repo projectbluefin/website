@@ -28,8 +28,16 @@ export function normalizeVersion(raw) {
   if (/^[0-9a-f]{40,}$/i.test(raw)) {
     return undefined
   }
-  // Accept: optional epoch, numeric segments, optional suffix (-ogc1, -rc2, -1, etc.)
-  if (/^(?:\d+:)?\d+(?:\.\d+)*(?:-[A-Z0-9.]+)?$/i.test(raw)) {
+  // Fedora rollback marker: `1.19.0^really1.18.4-1.fc45` shipped 1.18.4-1.fc45.
+  // Drop the leading version and keep only what follows `^really`.
+  const really = raw.match(/\^really(.+)$/)
+  if (really) {
+    raw = really[1]
+  }
+  // Accept: optional epoch, numeric segments, and trailing suffixes such as
+  // -ogc1, -rc2, -1, plus Debian pre-release (~), post-release (^), and
+  // Fedora rollback (^really) markers.
+  if (/^(?:\d+:)?\d+(?:\.\d+)*(?:[-~^][A-Z0-9.]+)*$/i.test(raw)) {
     return raw
   }
   return undefined

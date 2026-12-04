@@ -124,6 +124,13 @@ export async function verifyRegistry(records, dependencies) {
 
     const extraction = extractMappedVersions(collected.sbom, record.packages)
     const { ambiguousRequired, ambiguousOptional } = partitionAmbiguous(extraction.ambiguous, record.packages)
+    // A package that is present but whose version could not be read is not
+    // missing: it lands in both missingOptional (no accepted value) and
+    // rejected (a candidate existed). Report it separately so the alert can
+    // show the raw value the parser could not read.
+    const unreadableOptional = extraction.missingOptional
+      .filter(field => extraction.rejected.some(r => r.field === field))
+      .map(field => ({ field, values: extraction.rejected.filter(r => r.field === field).map(r => r.value) }))
 
     const evidence = {
       ...identity,
@@ -134,6 +141,7 @@ export async function verifyRegistry(records, dependencies) {
       missingOptional: extraction.missingOptional,
       ambiguousRequired,
       ambiguousOptional,
+      unreadableOptional,
       rejected: extraction.rejected,
     }
 
@@ -153,13 +161,25 @@ export async function verifyRegistry(records, dependencies) {
       continue
     }
 
-    if (extraction.missingOptional.length > 0 || ambiguousOptional.length > 0) {
-      const errorCode = ambiguousOptional.length > 0
-        ? 'ambiguous-optional'
-        : 'missing-optional'
-      const detail = ambiguousOptional.length > 0
-        ? `ambiguous optional fields: ${ambiguousOptional.join(', ')}`
-        : `missing optional fields: ${extraction.missingOptional.join(', ')}`
+    if (extraction.missingOptional.length > 0 || ambiguousOptional.length > 0 || unreadableOptional.length > 0) {
+      let errorCode
+      let detail
+      if (unreadableOptional.length > 0) {
+        errorCode = 'unreadable-optional'
+        const unreadableParts = []
+        for (const f of unreadableOptional) {
+          unreadableParts.push(`${f.field} (\`${f.values.join(', ')}\`)`)
+        }
+        detail = `unreadable optional fields: ${unreadableParts.join(', ')}`
+      }
+      else if (ambiguousOptional.length > 0) {
+        errorCode = 'ambiguous-optional'
+        detail = `ambiguous optional fields: ${ambiguousOptional.join(', ')}`
+      }
+      else {
+        errorCode = 'missing-optional'
+        detail = `missing optional fields: ${extraction.missingOptional.join(', ')}`
+      }
       images.push({
         ...evidence,
         status: 'degraded',
@@ -236,6 +256,7 @@ function explainedFields(auditResult, product) {
       ...(image.missingOptional ?? []),
       ...(image.ambiguousRequired ?? []),
       ...(image.ambiguousOptional ?? []),
+      ...(image.unreadableOptional ?? []).map(f => f.field),
     ]) {
       explained.add(field)
     }

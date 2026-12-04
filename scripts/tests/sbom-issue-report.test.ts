@@ -55,6 +55,20 @@ const DEGRADED_IMAGE = {
   lastSuccessfulAt: '2026-08-25T10:00:00.000Z',
 }
 
+const UNREADABLE_IMAGE = {
+  id: 'bluefin-stable',
+  product: 'bluefin',
+  image: 'ghcr.io/ublue-os/bluefin:stable',
+  imageDigest: 'sha256:cccc3333dddd4444eeee5555ffff6666aaaa7777bbbb8888cccc9999dddd0000',
+  sbomDigest: 'sha256:dddd4444eeee5555ffff6666aaaa7777bbbb8888cccc9999dddd0000eeee1111',
+  status: 'degraded',
+  errorCode: 'unreadable-optional',
+  error: 'ghcr.io/ublue-os/bluefin:stable has unreadable optional fields: flatpak (`1.19.0^really1.18.4-1.fc45`)',
+  unreadableOptional: [{ field: 'flatpak', values: ['1.19.0^really1.18.4-1.fc45'] }],
+  values: { kernel: '7.0.7' },
+  lastSuccessfulAt: '2026-08-25T10:00:00.000Z',
+}
+
 const PENDING_IMAGE = {
   id: 'dakota-gaming',
   product: 'dakota',
@@ -302,6 +316,14 @@ describe('buildSbomIssuePlan — exact error codes, degraded entries, and eviden
     expect(plan.create[0].title).toBe('[SBOM verification] bluefin: ambiguous-optional')
     expect(plan.create[0].body).toContain('degraded')
     expect(plan.create[0].body).toContain('mesa')
+  })
+
+  it('renders an unreadable optional field as unreadable, not missing', () => {
+    const plan = buildSbomIssuePlan(makeAudit([UNREADABLE_IMAGE]), [])
+    expect(plan.create[0].title).toBe('[SBOM verification] bluefin: unreadable-optional')
+    expect(plan.create[0].body).toContain('Unreadable optional packages')
+    expect(plan.create[0].body).toContain('1.19.0^really1.18.4-1.fc45')
+    expect(plan.create[0].body).not.toContain('Missing optional packages')
   })
 
   it('does not close a degraded image issue', () => {

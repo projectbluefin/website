@@ -66,6 +66,20 @@ const SBOM_MISSING_REQUIRED = {
   ],
 }
 
+const SBOM_UNREADABLE_OPTIONAL = {
+  packages: [
+    { name: 'linux', versionInfo: '7.0.7' },
+    { name: 'gnome-shell', versionInfo: 'not-a-real-version' },
+  ],
+}
+
+const SBOM_REROLLBACK_OPTIONAL = {
+  packages: [
+    { name: 'linux', versionInfo: '7.0.7' },
+    { name: 'gnome-shell', versionInfo: '1.19.0^really1.18.4-1.fc45' },
+  ],
+}
+
 function makeCollector(sbom) {
   return vi.fn().mockResolvedValue({
     id: REQUIRED_RECORD.id,
@@ -165,6 +179,32 @@ describe('verifyRegistry — failure policy', () => {
     expect(result.images[0].values).toEqual({ kernel: '7.0.7' })
   })
 
+  it('reports a present but unreadable optional field as unreadable, not missing', async () => {
+    const collect = makeCollector(SBOM_UNREADABLE_OPTIONAL)
+
+    const result = await verifyRegistry([REQUIRED_RECORD], { collectVerifiedImageSbom: collect })
+
+    expect(result.images[0].status).toBe('degraded')
+    expect(result.images[0].errorCode).toBe('unreadable-optional')
+    expect(result.images[0].unreadableOptional).toContainEqual({
+      field: 'gnome',
+      values: ['not-a-real-version'],
+    })
+    // The unreadable field is not swallowed into missingOptional's alert text.
+    expect(result.images[0].missingOptional).toContain('gnome')
+    // Verified values for the packages that could be read are kept.
+    expect(result.images[0].values).toEqual({ kernel: '7.0.7' })
+  })
+
+  it('reads a Fedora ^really rollback marker instead of degrading the image', async () => {
+    const collect = makeCollector(SBOM_REROLLBACK_OPTIONAL)
+
+    const result = await verifyRegistry([REQUIRED_RECORD], { collectVerifiedImageSbom: collect })
+
+    expect(result.images[0].status).toBe('verified')
+    expect(result.images[0].values).toEqual({ kernel: '7.0.7', gnome: '1.18.4-1.fc45' })
+  })
+
   it('produces verified status when all packages are found', async () => {
     const collect = makeCollector(SBOM_WITH_ALL)
 
@@ -251,6 +291,7 @@ describe('verifyRegistry — failure policy', () => {
       'missingOptional',
       'ambiguousRequired',
       'ambiguousOptional',
+      'unreadableOptional',
       'rejected',
       'pending',
     ])

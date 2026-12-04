@@ -29,6 +29,20 @@ describe('normalizeVersion', () => {
     expect(normalizeVersion('1:260.2-1')).toBe('1:260.2-1')
   })
 
+  it('reads Fedora ^really rollback markers, keeping the shipped version', () => {
+    expect(normalizeVersion('1.19.0^really1.18.4-1.fc45')).toBe('1.18.4-1.fc45')
+    expect(normalizeVersion('1.0^really0.9-2.fc44')).toBe('0.9-2.fc44')
+  })
+
+  it('accepts Debian pre-release (~) and post-release (^) markers', () => {
+    expect(normalizeVersion('1.0~rc1-1')).toBe('1.0~rc1-1')
+    expect(normalizeVersion('2.3^20260101git1a2b3c-1')).toBe('2.3^20260101git1a2b3c-1')
+  })
+
+  it('rejects a present but unparseable version', () => {
+    expect(normalizeVersion('not-a-real-version')).toBeUndefined()
+  })
+
   it('rejects commit hashes', () => {
     // SHA-256 of the empty string — unambiguously a valid 64-hex hash
     expect(normalizeVersion('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')).toBeUndefined()
@@ -136,6 +150,22 @@ describe('extractMappedVersions', () => {
     })
     expect(result.missingRequired).toContain('kernel')
     expect(result.rejected.some(r => r.field === 'kernel')).toBe(true)
+  })
+
+  it('reports a present but unparseable optional field in both missingOptional and rejected', () => {
+    const sbom = {
+      packages: [
+        { name: 'linux', versionInfo: '7.0.7' },
+        { name: 'gnome-shell', versionInfo: 'not-a-real-version' },
+      ],
+    }
+    const result = extractMappedVersions(sbom, {
+      kernel: { name: 'linux', required: true },
+      gnome: { name: 'gnome-shell', required: false },
+    })
+    expect(result.values).toEqual({ kernel: '7.0.7' })
+    expect(result.missingOptional).toContain('gnome')
+    expect(result.rejected).toContainEqual({ field: 'gnome', value: 'not-a-real-version' })
   })
 
   it('versionInfo takes precedence over version (Syft regression)', () => {

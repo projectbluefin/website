@@ -107,6 +107,22 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 
 Verify with: `echo -n '' | sha256sum`
 
+### `^really` / `~` / `^` version markers
+
+`normalizeVersion` reads Fedora rollback markers and Debian markers instead of
+rejecting them:
+
+- `1.19.0^really1.18.4-1.fc45` (Fedora rollback) → `1.18.4-1.fc45`. The leading
+  version and the `^really` marker are dropped, keeping only what shipped.
+- `1.0~rc1-1` (Debian pre-release) → `1.0~rc1-1` — a `~` suffix is accepted.
+- `2.3^20260101git1a2b3c-1` (post-release) → `2.3^20260101git1a2b3c-1` — a `^`
+  suffix is accepted.
+
+A version that is present in the SBOM but still unparseable (a malformed string)
+is **not** treated as missing. The package is present, so the audit reports it as
+`unreadable-optional` and shows the raw value, rather than "missing optional
+packages".
+
 ### Commit order: implementation before tests
 
 When `scripts/update-dakota-versions.js` is dirty (uncommitted), tests that
@@ -248,6 +264,11 @@ Task 4 adds a registry-wide orchestrator on top of the extractor.
 - Missing or ambiguous *optional* package → `status: "degraded"`, verified
   values kept, unresolved fields omitted, errorCode `ambiguous-optional` /
   `missing-optional`. Ambiguous wins when both apply.
+- A *present* but unreadable optional package → `status: "degraded"`, verified
+  values kept, errorCode `unreadable-optional`, with an `unreadableOptional`
+  field carrying the raw value that the parser could not read. This wins over
+  `missing-optional` / `ambiguous-optional` because the package is there — only
+  its version could not be read.
 - `pendingSbom: true` or an empty `packages` map → `status: "unavailable"`,
   errorCode `pending-mapping`, digests retained — even when the image now
   publishes an SPDX referrer.
