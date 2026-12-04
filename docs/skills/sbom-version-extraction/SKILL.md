@@ -75,20 +75,18 @@ BuildStream SBOMs list a package once per build element. The same package name
 (`bootstrap/linux-headers.bst` = 6.12.40, `components/linux.bst` = 7.0.7).
 
 `spdxPackageVersion(sbom, name)` **must return `undefined` when the name-only
-lookup is ambiguous** (multiple distinct accepted versions). The function must
-not fall back to picking the numerically highest value — that silently selects
-headers over the kernel, or a build tool over a runtime package.
+lookup is ambiguous** (multiple distinct accepted versions), never falling back
+to the numerically highest value.
 
 Callers that need element-pinned lookup must use `extractMappedVersions` with
 an `element` selector.
 
 ### `compareVersions` must use `parseInt`, not `Number`
 
-`Number('8-ogc1')` is `NaN`. `parseInt('8-ogc1', 10)` is `8`. The difference
-matters because BuildStream kernel versions carry suffixes like `-ogc1`, `-rc2`,
-and RPM release strings like `-1`. Passing such a version to any function that
-uses `Number()` on dot-split segments will produce `NaN` comparisons, corrupting
-sort order.
+`Number('8-ogc1')` is `NaN`; `parseInt('8-ogc1', 10)` is `8`. BuildStream kernel
+versions carry suffixes like `-ogc1`/`-rc2` and RPM releases like `-1`, so any
+function using `Number()` on dot-split segments yields `NaN` comparisons that
+corrupt sort order.
 
 `compareVersions` in `oci-sbom.js` uses `parseInt(seg, 10)` on every segment.
 
@@ -106,6 +104,13 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 ```
 
 Verify with: `echo -n '' | sha256sum`
+
+### `^really` / `~` / `^` version markers
+
+`normalizeVersion` reads Fedora rollback (`1.19.0^really1.18.4-1.fc45` →
+`1.18.4-1.fc45`) and Debian `~`/`^` markers (`1.0~rc1-1`,
+`2.3^20260101git1a2b3c-1`) instead of rejecting them. A present-but-unparseable
+version is reported as `unreadable-optional` with the raw value, not as missing.
 
 ### Commit order: implementation before tests
 
@@ -133,19 +138,14 @@ Rules:
 
 ### Syft OSTree package records
 
-Syft's ELF cataloger can report the same package name from both the current
-rootfs and older objects retained in an OSTree repository, producing distinct
-versions that cannot be safely resolved by choosing the highest one. For
-Bluefin Mesa, use the installed `mesa-dri-drivers` record from
-`rpm-db-cataloger` as the authoritative representative of the Mesa source
-build; do not select between the ambiguous `mesa` ELF records.
-
-Bluefin `systemd` carries the identical failure mode: the ELF cataloger reports
-both the live rootfs binary and an older object retained in the OSTree
-repository under the same `systemd` name at distinct versions. Pin it with
+Syft's ELF cataloger reports the same package name from both the current rootfs
+and older objects retained in the OSTree repository, producing distinct versions
+that cannot be safely resolved by choosing the highest one. Pin the affected
+Bluefin records with an `rpm-db-cataloger` selector rather than an `element` pin
+(Bluefin is not a BuildStream image): Mesa → `mesa-dri-drivers` (the authoritative
+Mesa source build, not the ambiguous `mesa` ELF records); systemd →
 `{ name: 'systemd', type: 'rpm', foundBy: 'rpm-db-cataloger', required: false }`,
-the same selector shape as `podman`, rather than an `element` pin (Bluefin is
-not a BuildStream image, so no `.bst` element exists to pin).
+the same selector shape as `podman`.
 
 ### `versionInfo` takes precedence over `version`
 
@@ -248,6 +248,9 @@ Task 4 adds a registry-wide orchestrator on top of the extractor.
 - Missing or ambiguous *optional* package → `status: "degraded"`, verified
   values kept, unresolved fields omitted, errorCode `ambiguous-optional` /
   `missing-optional`. Ambiguous wins when both apply.
+- A present-but-unreadable optional package → `status: "degraded"` with errorCode
+  `unreadable-optional` and an `unreadableOptional` field holding the raw value;
+  it wins over missing/ambiguous because the package is present.
 - `pendingSbom: true` or an empty `packages` map → `status: "unavailable"`,
   errorCode `pending-mapping`, digests retained — even when the image now
   publishes an SPDX referrer.
@@ -427,23 +430,19 @@ unexplained loss from an independently verified optional image.
 
 ## Image staleness: `checkedAt`, not image age
 
-The design document lists "maximum acceptable age" as a registry field. It is
-deliberately not implemented as an image-publication-age threshold, and adding
-one would be wrong:
+The design document lists "maximum acceptable age" as a registry field, but it
+is deliberately not implemented. An age threshold would be wrong:
 
-- What must be fresh is the **evidence**, and the daily run records that
-  directly as `checkedAt` on every audit entry and every public file. A run
-  older than a day is visible without inventing a number.
+- What must be fresh is the **evidence**, recorded directly as `checkedAt` on
+  every audit entry and public file — a run older than a day needs no invented
+  number.
 - Image publication age is **release cadence**, not staleness. A stable image
-  that has not been rebuilt in six weeks because nothing changed is correct, not
-  stale; failing it would remove accurate version data from the website and
-  open an issue nobody can fix.
-- Any threshold would be an invented constant with no upstream contract behind
-  it, and the first long holiday freeze would turn it into noise everyone learns
-  to ignore.
+  unbuilt for six weeks because nothing changed is correct, not stale; failing
+  it would drop accurate version data and open an unfixable issue.
+- A threshold is an invented constant with no upstream contract behind it,
+  becoming ignored noise after the first long holiday freeze.
 
-If upstream ever publishes a rebuild SLA, that SLA — not a guess — becomes the
-threshold.
+If upstream ever publishes a rebuild SLA, that SLA — not a guess — becomes it.
 
 ## github-script must not import relative paths
 

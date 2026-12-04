@@ -8,7 +8,7 @@
  * Issue title convention: `[SBOM verification] <product>: <errorCode>` where
  * `errorCode` is the exact code the audit recorded (`missing-sbom`,
  * `missing-required`, `ambiguous-required`, `ambiguous-optional`,
- * `missing-optional`, `pending-mapping`, `image-not-found`,
+ * `missing-optional`, `unreadable-optional`, `pending-mapping`, `image-not-found`,
  * `missing-provenance`, `invalid-provenance`, `invalid-sbom`, ...). Titles are
  * deterministic, so the same failure always maps to the same issue and a
  * different failure never hides inside an existing one.
@@ -78,6 +78,13 @@ function evidenceLines(image) {
   }
   if (image.missingOptional?.length) {
     lines.push(`- **Missing optional packages (omitted)**: ${image.missingOptional.join(', ')}`)
+  }
+  if (image.unreadableOptional?.length) {
+    const unreadableParts = []
+    for (const f of image.unreadableOptional) {
+      unreadableParts.push(`${f.field} (\`${f.values.join(', ')}\`)`)
+    }
+    lines.push(`- **Unreadable optional packages**: ${unreadableParts.join(', ')}`)
   }
   lines.push(`- **Last successful verification**: ${image.lastSuccessfulAt ?? 'none recorded'}`)
   return lines
