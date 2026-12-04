@@ -64,7 +64,12 @@ const UNREADABLE_IMAGE = {
   status: 'degraded',
   errorCode: 'unreadable-optional',
   error: 'ghcr.io/ublue-os/bluefin:stable has unreadable optional fields: flatpak (`1.19.0^really1.18.4-1.fc45`)',
-  unreadableOptional: [{ field: 'flatpak', values: ['1.19.0^really1.18.4-1.fc45'] }],
+  unreadableOptional: [
+    {
+      field: 'flatpak',
+      values: ['1.19.0^really1.18.4-1.fc45']
+    }
+  ],
   values: { kernel: '7.0.7' },
   lastSuccessfulAt: '2026-08-25T10:00:00.000Z',
 }

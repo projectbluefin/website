@@ -130,7 +130,10 @@ export async function verifyRegistry(records, dependencies) {
     // show the raw value the parser could not read.
     const unreadableOptional = extraction.missingOptional
       .filter(field => extraction.rejected.some(r => r.field === field))
-      .map(field => ({ field, values: extraction.rejected.filter(r => r.field === field).map(r => r.value) }))
+      .map(field => ({
+        field,
+        values: extraction.rejected.filter(r => r.field === field).map(r => r.value)
+      }))
 
     const evidence = {
       ...identity,
