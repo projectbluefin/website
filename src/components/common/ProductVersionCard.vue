@@ -5,6 +5,7 @@ const props = defineProps<{
   title: string
   description?: string
   image: string
+  imageScale?: number
   wordmark?: string
   href?: string
   badgeTitle?: string
@@ -14,9 +15,15 @@ const props = defineProps<{
 
 const baseUrl = import.meta.env.BASE_URL
 
-const cardImageStyle = computed(() => ({
-  backgroundImage: `url(${baseUrl}${props.image})`,
-}))
+const cardImageStyle = computed(() => {
+  const style: Record<string, string> = {
+    backgroundImage: `url(${baseUrl}${props.image})`,
+  }
+  if (props.imageScale) {
+    style.backgroundSize = `auto ${Math.round(props.imageScale * 1000) / 10}%`
+  }
+  return style
+})
 
 const rows = computed(() => props.versionRows ?? [])
 </script>
@@ -74,6 +81,10 @@ const rows = computed(() => props.versionRows ?? [])
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   text-decoration: none;
   color: inherit;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .card-image {
@@ -83,6 +94,50 @@ const rows = computed(() => props.versionRows ?? [])
   background-position: center;
   background-repeat: no-repeat;
   position: relative;
+  transition: transform 0.35s ease;
+}
+
+a.card-box {
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(var(--color-blue-rgb), 0.8);
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.35),
+      0 0 0 1px rgba(var(--color-blue-rgb), 0.35);
+
+    .card-image {
+      transform: scale(1.03);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-blue-light);
+    outline-offset: 3px;
+  }
+
+  &:active {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-box,
+  .card-image {
+    transition: none;
+  }
+
+  a.card-box {
+    &:hover,
+    &:focus-visible,
+    &:active {
+      transform: none;
+
+      .card-image {
+        transform: none;
+      }
+    }
+  }
 }
 
 .card-overlay {

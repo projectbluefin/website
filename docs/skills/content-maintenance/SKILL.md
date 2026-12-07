@@ -111,28 +111,35 @@ Simplified-only forms are defects.
 
 The main-site download cards are owned by
 `src/components/sections/SectionPicker.vue`; their user-facing copy belongs in
-`src/locales/en-US.json`. Classic and LTS form the `classic-download-grid`
-under Try Bluefin. Dakota, Bluefin Server, and Utah are grouped under the
-`NextGeneration` heading and description in a separate named section. The
-retired Fedora image chooser has no testing entry or runtime component.
-Adding another card changes the rendered component surface and therefore
-needs an explicitly approved design request; do not treat it as a locale-only
-edit.
+`src/locales/en-US.json`. Under the single Try Bluefin header, `.download-grid`
+renders two cards side-by-side: **Bluefin** (`TryBluefin.Wolves.Cards.Bluefin`,
+linking to `/dakota/` with `DakotaDescription` and `dakota-versions.json` rows)
+and **Bluefin Server** (`TryBluefin.Wolves.Cards.Server`, linking to `/server/`
+with `ServerDescription` and `SERVER_VERSIONS` rows). Both carry the
+`BetaRibbon` corner ribbon. Below both cards, `.older-bluefin-note` renders
+`TryBluefin.OlderNote` via `renderMarkdownInline`, linking to
+`https://docs.projectbluefin.io/downloads/`. `SectionPicker.vue` sorts version
+rows alphabetically (case-insensitive) across both cards and uses
+`ProductVersionCard`'s `imageScale` prop (`3000 / 1913` for `alamosaurus.webp`)
+to equalize visible artwork height. The Bluefin card displays `Base OS: FSDK 26.08`
+(hand-maintained from `projectbluefin/dakota`'s `elements/freedesktop-sdk.bst`
+junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
+Each card column includes a `.download-btn` (`TryBluefin.DownloadButton`) below
+the card linking to `https://github.com/projectbluefin/dakota/releases/latest`
+or `https://github.com/projectbluefin/server/releases/latest`.
+
+Legacy keys (`Classic`, `Lts`, `Utah`, `Dakota`) remain in
+`src/locales/en-US.json` so existing locale files do not fail the orphan-key
+check in `src/tests/locale-completeness.test.ts`. Adding another card changes
+the rendered component surface and therefore needs an explicitly approved design
+request; do not treat it as a locale-only edit.
 
 Re-derive the owner and locale source with:
 
 ```bash
-rg -n "TryBluefin.Wolves.Cards|NextGeneration|classic-download-grid|wolves-download-grid" \
+rg -n "TryBluefin\.OlderNote|TryBluefin\.Wolves\.Cards|download-grid" \
   src/components/sections/SectionPicker.vue src/locales/en-US.json
 ```
-
-The Classic card links to `https://docs.projectbluefin.io/downloads/`, which
-keeps all hardware variants available without reviving the retired chooser.
-Its package rows come from `public/stream-versions.yml` only when
-`stable.status` is `verified`; the card remains usable if metadata is absent.
-LTS stays Coming Soon with no download link or package rows, even if an LTS
-feed later becomes available, until the owner authorizes its release. Utah
-links to `https://github.com/projectbluefin/utah` until a dedicated route exists.
 
 Reuse `src/components/common/ProductVersionCard.vue` — the extracted "raptor
 card" — for any new product/download card. Do not author parallel markup or
