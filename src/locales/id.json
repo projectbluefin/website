@@ -69,7 +69,7 @@
     "Url": "https://www.youtube.com/embed/Nz-yyDwTfRM&autoplay=1",
     "Title": "Pengenalan Bluefin",
     "Text": {
-      "Passion": "Project Bluefin bukan produk jadi, ia adalah proyek passion yang berjalan terus, dikelola oleh [penyemarai cloud native](https://github.com/ublue-os/bluefin/graphs/contributors) yang menginginkan pengalaman desktop Linux yang lebih andal dan mudah dirawat. Lihat juga [isu terbuka](https://github.com/ublue-os/bluefin/issues).",
+      "Passion": "Project Bluefin bukan produk jadi, ia adalah proyek passion yang berjalan terus, dikelola oleh [penyemarai cloud native](https://github.com/ublue-os/bluefin/graphs/contributors) yang menginginkan pengalaman desktop Linux yang lebih andal dan mudah dirawat. Lihat juga [isu terbuka](https://issues.projectbluefin.io).",
       "StateOfTheArt": "Dia mewakili puncak teknologi: makhluk yang indah dan unik. Predator sempurna untuk dunia yang pasti akan menghadapi tantangan. Kita harus beradaptasi. Kita dapat melakukannya **bersama**."
     }
   },

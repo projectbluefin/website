@@ -69,7 +69,7 @@
     "Url": "https://www.youtube.com/embed/Nz-yyDwTfRM&autoplay=1",
     "Title": "Predstavenie Bluefinu",
     "Text": {
-      "Passion": "Projekt Bluefin nie je hotový produkt; je to neustále rozvíjaný projekt z nadšenia, o ktorý sa starajú [nadšenci do cloud-native technológií](https://github.com/ublue-os/bluefin/graphs/contributors) usilujúci sa o spoľahlivejší a udržateľnejší zážitok z Linuxu na desktope. Pozrite si [otvorené problémy](https://github.com/ublue-os/bluefin/issues).",
+      "Passion": "Projekt Bluefin nie je hotový produkt; je to neustále rozvíjaný projekt z nadšenia, o ktorý sa starajú [nadšenci do cloud-native technológií](https://github.com/ublue-os/bluefin/graphs/contributors) usilujúci sa o spoľahlivejší a udržateľnejší zážitok z Linuxu na desktope. Pozrite si [otvorené problémy](https://issues.projectbluefin.io).",
       "StateOfTheArt": "Bluefin predstavuje vrchol súčasného pokroku: krásne a jedinečné stvorenie, dokonalého predátora vo svete, ktorý bude nevyhnutne čeliť výzvam. Musíme sa prispôsobiť. Zvládneme to **spoločne**."
     }
   },
