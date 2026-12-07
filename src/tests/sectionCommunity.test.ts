@@ -37,7 +37,7 @@ describe('sectionCommunity.vue', () => {
     const hrefs = buttons.map(b => b.attributes('href'))
     expect(hrefs).toContain('https://docs.projectbluefin.io')
     expect(hrefs).toContain('https://discord.gg/WYCpGEM4sM')
-    expect(hrefs).toContain('https://github.com/ublue-os/bluefin/discussions')
+    expect(hrefs).toContain('https://github.com/projectbluefin/discussions/discussions')
 
     buttons.forEach((btn) => {
       expect(btn.attributes('target')).toBe('_blank')

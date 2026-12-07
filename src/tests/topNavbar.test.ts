@@ -76,7 +76,7 @@ describe('topNavbar.vue', () => {
       'https://docs.projectbluefin.io/introduction',
       'https://docs.projectbluefin.io/blog',
       'https://docs.projectbluefin.io/reports',
-      'https://github.com/ublue-os/bluefin/discussions',
+      'https://github.com/projectbluefin/discussions/discussions',
       'https://store.projectbluefin.io',
     ])
 

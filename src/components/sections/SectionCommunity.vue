@@ -43,7 +43,7 @@ const { t } = useI18n<MessageSchema>({
                 </span>
                 <span class="button-label">{{ t("Community.Documentation.DiscordButton") }}</span>
               </a>
-              <a class="community-button" href="https://github.com/ublue-os/bluefin/discussions" target="_blank">
+              <a class="community-button" href="https://github.com/projectbluefin/discussions/discussions" target="_blank">
                 <span class="button-icon">
                   <IconForumOutline class="size-6" />
                 </span>
