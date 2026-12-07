@@ -17,7 +17,25 @@ export interface DakotaVersions {
   packages: Record<string, string>
 }
 
+export interface ServerVersions {
+  checkedAt: string
+  status: 'verified' | 'unavailable'
+  release: string
+  packages: {
+    fdsdk: string
+    kernel: string
+    systemd: string
+    ignition: string
+    k0s: string
+    kubeadm: string
+    containerd: string
+    zfs: string
+    nvidia: string
+  }
+}
+
 let versionsPromise: Promise<DakotaVersions> | null = null
+let serverVersionsPromise: Promise<ServerVersions> | null = null
 
 function fetchVersionsOnce(): Promise<DakotaVersions> {
   if (!versionsPromise) {
@@ -32,11 +50,31 @@ function fetchVersionsOnce(): Promise<DakotaVersions> {
   return versionsPromise
 }
 
+function fetchServerVersionsOnce(): Promise<ServerVersions> {
+  if (!serverVersionsPromise) {
+    serverVersionsPromise = (async () => {
+      const res = await fetch(`${import.meta.env.BASE_URL}server-versions.json`)
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`)
+      }
+      return res.json()
+    })()
+  }
+  return serverVersionsPromise
+}
+
 /**
  * Fetches dakota-versions.json once and caches the result.
  */
 export async function getDakotaVersions(): Promise<DakotaVersions> {
   return fetchVersionsOnce()
+}
+
+/**
+ * Fetches server-versions.json once and caches the result.
+ */
+export async function getServerVersions(): Promise<ServerVersions> {
+  return fetchServerVersionsOnce()
 }
 
 /**

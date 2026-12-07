@@ -124,9 +124,10 @@ rows alphabetically (case-insensitive) across both cards and uses
 to equalize visible artwork height. The Bluefin card displays `Base OS: FSDK 26.08`
 (hand-maintained from `projectbluefin/dakota`'s `elements/freedesktop-sdk.bst`
 junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
-Each card column includes a `.download-btn` (`TryBluefin.DownloadButton`) below
-the card linking to `https://github.com/projectbluefin/dakota/releases/latest`
-or `https://github.com/projectbluefin/server/releases/latest`.
+Each card column includes a `.download-btn` below the card: Bluefin links to the
+Dakota ISO (`https://projectbluefin.dev/<DAKOTA_ISOS[0].filename>`), and Bluefin
+Server (`TryBluefin.DownloadButton`) links to
+`https://github.com/projectbluefin/server/releases/latest`.
 
 Legacy keys (`Classic`, `Lts`, `Utah`, `Dakota`) remain in
 `src/locales/en-US.json` so existing locale files do not fail the orphan-key
@@ -393,15 +394,14 @@ filename. When a new Dakota Alpha ISO is released, update `DAKOTA_ISOS` in
 `src/data/dakota-isos.ts` to point to the new ISO filename. If gaming-image evidence is unavailable, do not
 infer OGC Kernel from the NVIDIA driver or a source tree.
 
-Bluefin Server has no version updater or generated version file. Its values
-are hand-maintained in one place, `src/data/server-versions.ts`, which feeds
-both the `/server/` "Releases & Components" box (`ServerVersion.vue`) and the
-front-page Server card rows (`SectionPicker.vue`). Refresh them from the
-attested SPDX asset on the latest `projectbluefin/server` GitHub release
-(`gh attestation verify <spdx> -R projectbluefin/server`), not from `.bst`
-refs. Read the freedesktop-sdk branch from that release commit's
-`elements/freedesktop-sdk.bst` junction. Never substitute Flatcar or another
-product's data.
+Bluefin Server versions are refreshed automatically by `npm run update:server-versions`
+(`scripts/update-server-versions.js`) in `.github/workflows/update-content.yml`,
+which downloads the latest `projectbluefin/server` release SPDX asset, verifies
+its SLSA provenance via `gh attestation verify`, and writes `public/server-versions.json`
+(persisted alongside `public/dakota-versions.json` in the `website-live-data-*`
+Actions cache). `SectionPicker.vue` and `ServerVersion.vue` read `public/server-versions.json`
+at runtime via `getServerVersions()` and fall back to `src/data/server-versions.ts`
+when unavailable. Never substitute Flatcar or another product's data.
 
 ```bash
 tag=$(gh release view -R projectbluefin/server --json tagName -q .tagName)
