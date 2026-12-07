@@ -69,7 +69,7 @@
     "Url": "https://www.youtube.com/embed/Nz-yyDwTfRM&autoplay=1",
     "Title": "Вступ до Bluefin",
     "Text": {
-      "Passion": "Project Bluefin — це не завершений продукт, а пристрасний проєкт, який підтримують [ентузіасти хмарної нативності](https://github.com/ublue-os/bluefin/graphs/contributors), що прагнуть до надійнішого та придатнішого для підтримки робочого столу Linux. Перегляньте [відкриті задачі](https://github.com/ublue-os/bluefin/issues).",
+      "Passion": "Project Bluefin — це не завершений продукт, а пристрасний проєкт, який підтримують [ентузіасти хмарної нативності](https://github.com/ublue-os/bluefin/graphs/contributors), що прагнуть до надійнішого та придатнішого для підтримки робочого столу Linux. Перегляньте [відкриті задачі](https://issues.projectbluefin.io).",
       "StateOfTheArt": "Вона втілює найсучасніші технології: красива й унікальна істота. Ідеальний хижак для світу, який неминуче зіткнеться з викликами. Ми мусимо адаптуватися. Ми можемо зробити це **разом**."
     }
   },

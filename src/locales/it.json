@@ -69,7 +69,7 @@
     "Url": "https://www.youtube.com/embed/Nz-yyDwTfRM&autoplay=1",
     "Title": "Introduzione a Bluefin",
     "Text": {
-      "Passion": "Project Bluefin non è un prodotto finito, è un progetto di passione in corso mantenuto da [appassionati di cloud native](https://github.com/ublue-os/bluefin/graphs/contributors) che cercano un'esperienza desktop Linux più affidabile e manutenibile. Consulta le [issue aperte](https://github.com/ublue-os/bluefin/issues).",
+      "Passion": "Project Bluefin non è un prodotto finito, è un progetto di passione in corso mantenuto da [appassionati di cloud native](https://github.com/ublue-os/bluefin/graphs/contributors) che cercano un'esperienza desktop Linux più affidabile e manutenibile. Consulta le [issue aperte](https://issues.projectbluefin.io).",
       "StateOfTheArt": "Rappresenta lo stato dell'arte: una creatura bellissima e unica. Un predatore perfetto per un mondo che dovrà inevitabilmente affrontare sfide. Dobbiamo adattarci. Possiamo farlo **insieme**."
     }
   },

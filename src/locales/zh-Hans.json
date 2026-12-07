@@ -69,7 +69,7 @@
     "Url": "https://www.youtube.com/embed/Nz-yyDwTfRM&autoplay=1",
     "Title": "Bluefin 简介",
     "Text": {
-      "Passion": "Project Bluefin 并非完成品，而是一个持续进行的激情项目，由追求更可靠、更易维护的 Linux 桌面体验的[云端原生发烧友](https://github.com/ublue-os/bluefin/graphs/contributors)共同维护。看看这些[尚未解决的问题](https://github.com/ublue-os/bluefin/issues)。",
+      "Passion": "Project Bluefin 并非完成品，而是一个持续进行的激情项目，由追求更可靠、更易维护的 Linux 桌面体验的[云端原生发烧友](https://github.com/ublue-os/bluefin/graphs/contributors)共同维护。看看这些[尚未解决的问题](https://issues.projectbluefin.io)。",
       "StateOfTheArt": "她代表着尖端科技——一个美丽而独特的生物。为一个必然面临挑战的世界，打造的完美掠食者。我们必须适应。我们可以**一起**完成。"
     }
   },
