@@ -113,8 +113,8 @@ The main-site download cards are owned by
 `src/components/sections/SectionPicker.vue`; their user-facing copy belongs in
 `src/locales/en-US.json`. Under the single Try Bluefin header, `.download-grid`
 renders two cards side-by-side: **Bluefin** (`TryBluefin.Wolves.Cards.Bluefin`,
-linking to `/dakota/` with `DakotaDescription` and `dakota-versions.json` rows)
-and **Bluefin Server** (`TryBluefin.Wolves.Cards.Server`, linking to `/server/`
+linking to the Dakota ISO `https://projectbluefin.dev/<DAKOTA_ISOS[0].filename>`
+with `DakotaDescription` and `dakota-versions.json` rows) and **Bluefin Server** (`TryBluefin.Wolves.Cards.Server`, linking to `/server/`
 with `ServerDescription` and `SERVER_VERSIONS` rows). Both carry the
 `BetaRibbon` corner ribbon. Below both cards, `.older-bluefin-note` renders
 `TryBluefin.OlderNote` via `renderMarkdownInline`, linking to

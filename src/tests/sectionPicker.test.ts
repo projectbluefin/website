@@ -70,6 +70,8 @@ function versionRows(card: ReturnType<ReturnType<typeof mount>['get']>) {
   ])
 }
 
+const BLUEFIN_ISO_URL = `https://projectbluefin.dev/${DAKOTA_ISOS[0].filename}`
+
 describe('sectionPicker.vue', () => {
   afterEach(() => {
     for (const wrapper of wrappers.splice(0)) {
@@ -86,8 +88,9 @@ describe('sectionPicker.vue', () => {
 
     const cards = wrapper.get('.download-grid').findAll('.card-box')
     expect(cards).toHaveLength(2)
-    expect(cards.map(card => card.attributes('href'))).toEqual(['/dakota/', '/server/'])
+    expect(cards.map(card => card.attributes('href'))).toEqual([BLUEFIN_ISO_URL, '/server/'])
     expect(cards.map(card => card.get('.card-title').text())).toEqual(['Bluefin', 'Bluefin Server'])
+    expect(wrapper.html()).not.toContain('/dakota/')
   })
 
   it('marks both Bluefin and Bluefin Server as Beta with no Coming Soon or Alpha badges', async () => {
@@ -95,7 +98,7 @@ describe('sectionPicker.vue', () => {
     await flushPromises()
     const ribbonOf = (href: string) => wrapper.get(`a.card-box[href="${href}"]`).find('.corner-ribbon')
 
-    expect(ribbonOf('/dakota/').text()).toBe('Beta')
+    expect(ribbonOf(BLUEFIN_ISO_URL).text()).toBe('Beta')
     expect(ribbonOf('/server/').text()).toBe('Beta')
     expect(wrapper.findAll('.corner-ribbon')).toHaveLength(2)
     expect(wrapper.findAll('.alpha-badge')).toHaveLength(0)
@@ -184,7 +187,7 @@ describe('sectionPicker.vue', () => {
       }
     })
     await flushPromises()
-    const bluefin = wrapper.get('a.card-box[href="/dakota/"]')
+    const bluefin = wrapper.get(`a.card-box[href="${BLUEFIN_ISO_URL}"]`)
 
     expect(versionRows(bluefin)).toEqual([
       ['Base OS', 'FSDK 26.08.6'],
@@ -199,7 +202,7 @@ describe('sectionPicker.vue', () => {
 
   it('scales alamosaurus artwork to match dakota visible height', async () => {
     const wrapper = await mountPicker()
-    const dakotaImage = wrapper.get('a.card-box[href="/dakota/"] .card-image')
+    const dakotaImage = wrapper.get(`a.card-box[href="${BLUEFIN_ISO_URL}"] .card-image`)
     const serverImage = wrapper.get('a.card-box[href="/server/"] .card-image')
 
     expect(dakotaImage.attributes('style')).not.toContain('background-size')

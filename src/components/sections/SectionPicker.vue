@@ -105,7 +105,7 @@ const downloads = computed(() => [
   {
     title: t('TryBluefin.Wolves.Cards.Bluefin'),
     description: t('TryBluefin.Wolves.Cards.DakotaDescription'),
-    href: '/dakota/',
+    href: `${DAKOTA_ISO_BASE}/${DAKOTA_ISOS[0].filename}`,
     releaseHref: `${DAKOTA_ISO_BASE}/${DAKOTA_ISOS[0].filename}`,
     downloadLabel: DAKOTA_ISOS[0].label,
     external: false,
