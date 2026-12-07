@@ -37,7 +37,7 @@ const rightNavLinks: NavLink[] = [
   },
   {
     name: t('TopBar.Discussions'),
-    href: 'https://github.com/ublue-os/bluefin/discussions',
+    href: 'https://github.com/projectbluefin/discussions/discussions',
     external: true
   },
   {
