@@ -25,6 +25,7 @@
     "check:git-hygiene": "node scripts/check-git-hygiene.mjs",
     "test:git-hygiene": "node scripts/check-git-hygiene.mjs --self-test",
     "update:image-versions": "node scripts/update-image-versions.js",
+    "update:server-versions": "node scripts/update-server-versions.js",
     "check:image-sboms": "node scripts/update-image-versions.js --check-only"
   },
   "dependencies": {

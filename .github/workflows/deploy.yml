@@ -43,6 +43,7 @@ jobs:
           path: |
             public/stream-versions.yml
             public/dakota-versions.json
+            public/server-versions.json
             public/flickr-photos.json
             public/contributors.json
             public/experiences

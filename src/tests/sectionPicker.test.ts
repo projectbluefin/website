@@ -1,13 +1,18 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import SectionPicker from '../components/sections/SectionPicker.vue'
 import { SERVER_VERSIONS } from '../data/server-versions'
 import { i18n } from '../locales/schema'
 
 const wrappers: ReturnType<typeof mount>[] = []
 
-function mountPicker(classicStatus: 'verified' | 'unavailable' = 'verified') {
+interface MountOptions {
+  dakotaPackages?: Record<string, string>
+  serverPackages?: Record<string, string> | 'offline'
+}
+
+async function mountPicker(options: MountOptions = {}) {
+  vi.resetModules()
   vi.stubGlobal('fetch', vi.fn(async (input: string) => {
     if (input.endsWith('/dakota-versions.json')) {
       return {
@@ -16,7 +21,7 @@ function mountPicker(classicStatus: 'verified' | 'unavailable' = 'verified') {
           checkedAt: '2026-08-25T00:00:00.000Z',
           status: 'verified',
           sources: [],
-          packages: {
+          packages: options.dakotaPackages ?? {
             kernel: '7.0.7',
             gnome: '50.2',
             mesa: '26.0.6',
@@ -30,28 +35,21 @@ function mountPicker(classicStatus: 'verified' | 'unavailable' = 'verified') {
         })
       }
     }
-    if (input.endsWith('/stream-versions.yml')) {
+    if (input.endsWith('/server-versions.json') && options.serverPackages !== 'offline') {
       return {
         ok: true,
-        text: async () => `stable:
-  status: ${classicStatus}
-  pipewire: 1.4.9
-  gnome: 49.4
-  kernel: 9.1.0
-  podman: 5.6.0
-  mesa: 25.2.7
-  base: Fedora 44
-  systemd: 258.3
-  nvidia: 580.95.05
-lts:
-  status: verified
-  kernel: 8.2.0
-`
+        json: async () => ({
+          checkedAt: '2026-12-07T21:00:00.000Z',
+          status: 'verified',
+          release: 'v26.12.3412',
+          packages: options.serverPackages ?? SERVER_VERSIONS
+        })
       }
     }
     throw new Error('offline')
   }))
 
+  const { default: SectionPicker } = await import('../components/sections/SectionPicker.vue')
   const wrapper = mount(SectionPicker, {
     global: {
       plugins: [i18n],
@@ -71,6 +69,8 @@ function versionRows(card: ReturnType<ReturnType<typeof mount>['get']>) {
   ])
 }
 
+const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
+
 describe('sectionPicker.vue', () => {
   afterEach(() => {
     for (const wrapper of wrappers.splice(0)) {
@@ -79,114 +79,137 @@ describe('sectionPicker.vue', () => {
     vi.unstubAllGlobals()
   })
 
-  it('keeps Classic and LTS separate from next-generation product destinations', () => {
-    const wrapper = mountPicker()
-    const primaryDestinations = wrapper.get('.classic-download-grid')
-      .findAll('.card-box')
-      .map(card => card.attributes('href'))
-    const nextDestinations = wrapper.get('.next-generation-section')
-      .findAll('.card-box')
-      .map(card => card.attributes('href'))
+  it('renders only Bluefin and Bluefin Server cards in a single download grid', async () => {
+    const wrapper = await mountPicker()
 
-    expect(new Set(primaryDestinations)).toEqual(new Set([
-      'https://docs.projectbluefin.io/downloads/',
-      undefined
-    ]))
-    expect(new Set(nextDestinations)).toEqual(new Set([
-      '/dakota/',
-      '/server/',
-      'https://github.com/projectbluefin/utah'
-    ]))
-    const classic = wrapper.find('a.card-box[href="https://docs.projectbluefin.io/downloads/"]')
-    expect(classic.exists()).toBe(true)
-    expect(classic.get('img').attributes('alt')).toBe('Bluefin Classic')
+    expect(wrapper.find('.classic-download-grid').exists()).toBe(false)
+    expect(wrapper.find('.next-generation-section').exists()).toBe(false)
+
+    const cards = wrapper.get('.download-grid').findAll('.card-box')
+    expect(cards).toHaveLength(2)
+    expect(cards.map(card => card.attributes('href'))).toEqual([DOWNLOADS_PAGE_URL, '/server/'])
+    expect(cards.map(card => card.get('.card-title').text())).toEqual(['Bluefin', 'Bluefin Server'])
+    expect(wrapper.html()).not.toContain('/dakota/')
   })
 
-  it('marks only Dakota and Server as Beta; LTS and Utah keep the Coming Soon pill', async () => {
-    const wrapper = mountPicker()
+  it('marks both Bluefin and Bluefin Server as Beta with no Coming Soon or Alpha badges', async () => {
+    const wrapper = await mountPicker()
     await flushPromises()
     const ribbonOf = (href: string) => wrapper.get(`a.card-box[href="${href}"]`).find('.corner-ribbon')
 
-    expect(ribbonOf('/dakota/').text()).toBe('Beta')
+    expect(ribbonOf(DOWNLOADS_PAGE_URL).text()).toBe('Beta')
     expect(ribbonOf('/server/').text()).toBe('Beta')
-    expect(ribbonOf('https://github.com/projectbluefin/utah').exists()).toBe(false)
-    expect(wrapper.get('a.card-box[href="https://github.com/projectbluefin/utah"] .alpha-badge-title').text()).toBe('Coming Soon')
     expect(wrapper.findAll('.corner-ribbon')).toHaveLength(2)
+    expect(wrapper.findAll('.alpha-badge')).toHaveLength(0)
+    expect(wrapper.text()).not.toContain('Coming Soon')
     expect(wrapper.text()).not.toContain('Alpha')
+    expect(wrapper.text()).not.toContain('The Next Generation')
+    expect(wrapper.text()).not.toContain('Classic')
+    expect(wrapper.text()).not.toContain('LTS')
+    expect(wrapper.text()).not.toContain('Utah')
   })
 
-  it('keeps LTS Coming Soon and non-downloadable even if a version feed reports it verified', async () => {
-    const wrapper = mountPicker()
-    await flushPromises()
-    const lts = wrapper.findAll('.card-box').find(card => card.find('img[alt="Bluefin LTS"]').exists())
+  it('renders a download button under each card pointing to the latest releases', async () => {
+    const wrapper = await mountPicker()
+    const columns = wrapper.findAll('.download-card-column')
+    expect(columns).toHaveLength(2)
 
-    expect(lts).toBeDefined()
-    expect(lts?.element.tagName).toBe('DIV')
-    expect(lts?.attributes('href')).toBeUndefined()
-    expect(lts?.get('.alpha-badge-title').text()).toBe('Coming Soon')
-    expect(lts?.findAll('.version-row')).toHaveLength(0)
+    const bluefinBtn = columns[0].get('a.download-btn')
+    expect(bluefinBtn.text()).toBe('Download ISO')
+    expect(bluefinBtn.attributes('href')).toBe(DOWNLOADS_PAGE_URL)
+    expect(bluefinBtn.attributes('target')).toBeUndefined()
+    expect(bluefinBtn.attributes('rel')).toBeUndefined()
+
+    const serverBtn = columns[1].get('a.download-btn')
+    expect(serverBtn.text()).toBe('Download Latest Release')
+    expect(serverBtn.attributes('href')).toBe(DOWNLOADS_PAGE_URL)
+    expect(serverBtn.attributes('target')).toBeUndefined()
+    expect(serverBtn.attributes('rel')).toBeUndefined()
   })
 
-  it('withholds unverified Classic metadata without disabling its download destination', async () => {
-    const wrapper = mountPicker('unavailable')
-    await flushPromises()
-    const classic = wrapper.find('a.card-box[href="https://docs.projectbluefin.io/downloads/"]')
+  it('renders the older Bluefin documentation note below both cards', async () => {
+    const wrapper = await mountPicker()
+    const note = wrapper.get('.older-bluefin-note')
+    const link = note.get('a')
 
-    expect(classic.exists()).toBe(true)
-    expect(classic.findAll('.version-row')).toHaveLength(0)
+    expect(note.text()).toBe('Looking for an older Bluefin? Check out the documentation to find what you\'re looking for.')
+    expect(link.text()).toBe('the documentation')
+    expect(link.attributes('href')).toBe('https://docs.projectbluefin.io/downloads/')
   })
 
-  it('renders Bluefin Server rows from its own release data, not Classic stream metadata', async () => {
-    const wrapper = mountPicker()
+  it('renders Bluefin Server rows from live server-versions.json and falls back to SERVER_VERSIONS', async () => {
+    const liveWrapper = await mountPicker({
+      serverPackages: {
+        ...SERVER_VERSIONS,
+        fdsdk: '26.08.3',
+        k0s: '1.37.0',
+      }
+    })
     await flushPromises()
-    const server = wrapper.get('a.card-box[href="/server/"]')
+    const liveServer = liveWrapper.get('a.card-box[href="/server/"]')
 
-    expect(versionRows(server)).toEqual([
-      ['Base OS', `FDSDK ${SERVER_VERSIONS.fdsdk}`],
+    expect(versionRows(liveServer)).toEqual([
+      ['Base OS', 'FSDK 26.08.3'],
+      ['k0s', '1.37.0'],
       ['Kernel', SERVER_VERSIONS.kernel],
-      ['systemd', SERVER_VERSIONS.systemd],
-      ['k0s', SERVER_VERSIONS.k0s],
       ['kubeadm', SERVER_VERSIONS.kubeadm],
+      ['NVIDIA', SERVER_VERSIONS.nvidia],
       ['OpenZFS', SERVER_VERSIONS.zfs],
-      ['NVidia Driver', SERVER_VERSIONS.nvidia]
+      ['systemd', SERVER_VERSIONS.systemd]
     ])
-    expect(server.text()).not.toContain('Fedora 44')
-    expect(server.text()).not.toContain('9.1.0')
-  })
 
-  it('renders Classic version rows with labels in CLASSIC_KEYS order', async () => {
-    const wrapper = mountPicker()
+    const fallbackWrapper = await mountPicker({ serverPackages: 'offline' })
     await flushPromises()
-    const classic = wrapper.get('a.card-box[href="https://docs.projectbluefin.io/downloads/"]')
+    const fallbackServer = fallbackWrapper.get('a.card-box[href="/server/"]')
 
-    expect(versionRows(classic)).toEqual([
-      ['Base OS', 'Fedora 44'],
-      ['Kernel', '9.1.0'],
-      ['systemd', '258.3'],
-      ['Mesa', '25.2.7'],
-      ['GNOME', '49.4'],
-      ['PipeWire', '1.4.9']
+    expect(versionRows(fallbackServer)).toEqual([
+      ['Base OS', `FSDK ${SERVER_VERSIONS.fdsdk}`],
+      ['k0s', SERVER_VERSIONS.k0s],
+      ['Kernel', SERVER_VERSIONS.kernel],
+      ['kubeadm', SERVER_VERSIONS.kubeadm],
+      ['NVIDIA', SERVER_VERSIONS.nvidia],
+      ['OpenZFS', SERVER_VERSIONS.zfs],
+      ['systemd', SERVER_VERSIONS.systemd]
     ])
   })
 
-  it('renders Dakota version rows with labels in DAKOTA_KEYS order', async () => {
-    const wrapper = mountPicker()
+  it('renders Bluefin (Dakota) version rows sorted alphabetically and picks up SBOM freedesktop-sdk', async () => {
+    const wrapper = await mountPicker({
+      dakotaPackages: {
+        'freedesktop-sdk': '26.08.6',
+        'kernel': '7.3.7',
+        'gnome': '51.1',
+        'mesa': '26.2.5',
+        'systemd': '262.1',
+        'bootc': '1.17.5',
+        'nvidia': '615.78.08'
+      }
+    })
     await flushPromises()
-    const dakota = wrapper.get('a.card-box[href="/dakota/"]')
+    const bluefin = wrapper.get(`a.card-box[href="${DOWNLOADS_PAGE_URL}"]`)
 
-    expect(versionRows(dakota)).toEqual([
-      ['Kernel', '7.0.7'],
-      ['systemd', '260.2'],
-      ['bootc', '1.15.2'],
-      ['Mesa', '26.0.6'],
-      ['NVidia Driver', '595.71.05'],
-      ['GNOME', '50.2'],
-      ['PipeWire', '1.6.1']
+    expect(versionRows(bluefin)).toEqual([
+      ['Base OS', 'FSDK 26.08.6'],
+      ['bootc', '1.17.5'],
+      ['GNOME', '51.1'],
+      ['Kernel', '7.3.7'],
+      ['Mesa', '26.2.5'],
+      ['NVIDIA', '615.78.08'],
+      ['systemd', '262.1']
     ])
+  })
+
+  it('scales alamosaurus artwork to match dakota visible height', async () => {
+    const wrapper = await mountPicker()
+    const dakotaImage = wrapper.get(`a.card-box[href="${DOWNLOADS_PAGE_URL}"] .card-image`)
+    const serverImage = wrapper.get('a.card-box[href="/server/"] .card-image')
+
+    expect(dakotaImage.attributes('style')).not.toContain('background-size')
+    expect(serverImage.attributes('style')).toContain('background-size: auto 156.8%')
   })
 
   it('does not display packages absent from the image SBOM or unverified sources', async () => {
-    const wrapper = mountPicker()
+    const wrapper = await mountPicker()
     await flushPromises()
     const labels = wrapper.findAll('.version-label').map(label => label.text())
 
@@ -197,6 +220,7 @@ describe('sectionPicker.vue', () => {
       'podman',
       'Flatpak',
       'flatpak',
+      'PipeWire',
       'OGC Kernel'
     ]) {
       expect(labels).not.toContain(absent)

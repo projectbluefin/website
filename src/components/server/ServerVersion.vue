@@ -1,8 +1,37 @@
 <script setup lang="ts">
+import type { ServerVersions } from '../../composables'
 import { IconGithubCircle } from '@iconify-prerendered/vue-mdi'
+import { computed, onMounted, ref } from 'vue'
+import { getServerVersions } from '../../composables'
 import { SERVER_VERSIONS } from '../../data/server-versions'
 
 const GITHUB_RELEASES_PAGE = 'https://github.com/projectbluefin/server/releases'
+const FALLBACK_RELEASE = '26.12.3412'
+
+const liveVersions = ref<ServerVersions | null>(null)
+
+onMounted(async () => {
+  try {
+    liveVersions.value = await getServerVersions()
+  }
+  catch (error) {
+    if (import.meta.env.DEV) {
+      console.warn('[ServerVersion] failed to load Server versions', error)
+    }
+  }
+})
+
+const versions = computed(() =>
+  liveVersions.value?.status === 'verified'
+    ? liveVersions.value.packages
+    : SERVER_VERSIONS
+)
+
+const releaseLabel = computed(() =>
+  liveVersions.value?.status === 'verified' && liveVersions.value.release
+    ? liveVersions.value.release.replace(/^v/, '')
+    : FALLBACK_RELEASE
+)
 </script>
 
 <template>
@@ -20,20 +49,20 @@ const GITHUB_RELEASES_PAGE = 'https://github.com/projectbluefin/server/releases'
 
       <div class="components-section">
         <div class="section-subtitle">
-          Bluefin Server 26.11.1
+          Bluefin Server {{ releaseLabel }}
         </div>
         <div class="components-grid">
           <div class="component-item">
             <span class="component-name">systemd</span>
-            <span class="component-version">{{ SERVER_VERSIONS.systemd }}</span>
+            <span class="component-version">{{ versions.systemd }}</span>
           </div>
           <div class="component-item">
             <span class="component-name">Linux Kernel</span>
-            <span class="component-version">{{ SERVER_VERSIONS.kernel }}</span>
+            <span class="component-version">{{ versions.kernel }}</span>
           </div>
           <div class="component-item">
             <span class="component-name">Ignition</span>
-            <span class="component-version">{{ SERVER_VERSIONS.ignition }}</span>
+            <span class="component-version">{{ versions.ignition }}</span>
           </div>
         </div>
 
@@ -43,23 +72,23 @@ const GITHUB_RELEASES_PAGE = 'https://github.com/projectbluefin/server/releases'
         <div class="components-grid">
           <div class="component-item">
             <span class="component-name">k0s</span>
-            <span class="component-version">{{ SERVER_VERSIONS.k0s }}</span>
+            <span class="component-version">{{ versions.k0s }}</span>
           </div>
           <div class="component-item">
             <span class="component-name">kubeadm</span>
-            <span class="component-version">{{ SERVER_VERSIONS.kubeadm }}</span>
+            <span class="component-version">{{ versions.kubeadm }}</span>
           </div>
           <div class="component-item">
             <span class="component-name">containerd (kubeadm)</span>
-            <span class="component-version">{{ SERVER_VERSIONS.containerd }}</span>
+            <span class="component-version">{{ versions.containerd }}</span>
           </div>
           <div class="component-item">
             <span class="component-name">OpenZFS</span>
-            <span class="component-version">{{ SERVER_VERSIONS.zfs }}</span>
+            <span class="component-version">{{ versions.zfs }}</span>
           </div>
           <div class="component-item">
             <span class="component-name">NVIDIA</span>
-            <span class="component-version">{{ SERVER_VERSIONS.nvidia }}</span>
+            <span class="component-version">{{ versions.nvidia }}</span>
           </div>
         </div>
       </div>

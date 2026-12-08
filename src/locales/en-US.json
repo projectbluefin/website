@@ -83,6 +83,8 @@
   "TryBluefin": {
     "Tag": "Try",
     "Title": "Bluefin",
+    "DownloadButton": "Download Latest Release",
+    "OlderNote": "Looking for an older Bluefin? Check out [the documentation](https://docs.projectbluefin.io/downloads/) to find what you're looking for.",
     "Wolves": {
       "Cards": {
         "BetaRibbon": "Beta",
@@ -91,6 +93,7 @@
         "ClassicDescription": "For Everyone",
         "Lts": "Bluefin LTS",
         "LtsDescription": "A long term support experience on an enterprise-grade foundation.",
+        "Bluefin": "Bluefin",
         "Dakota": "Dakota",
         "DakotaDescription": "The Final Form. Bluefin Perfected.",
         "Utah": "Utah",
@@ -99,10 +102,6 @@
         "ServerDescription": "The world's premier FSDK server operating system."
       }
     }
-  },
-  "NextGeneration": {
-    "Title": "The Next Generation",
-    "Description": "Five years of expertise, no compromises"
   },
   "Community": {
     "Tag": "Our",

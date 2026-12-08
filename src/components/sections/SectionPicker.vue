@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { MessageSchema } from '../../locales/schema'
-import { load } from 'js-yaml'
+import { IconDownload } from '@iconify-prerendered/vue-mdi'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getDakotaVersions } from '../../composables'
+import { getDakotaVersions, getServerVersions } from '../../composables'
 import { SERVER_VERSIONS } from '../../data/server-versions'
+import { renderMarkdownInline } from '../../utils/markdown'
 
 import ProductVersionCard from '../common/ProductVersionCard.vue'
 import SceneVisibilityChecker from '../common/SceneVisibilityChecker.vue'
@@ -14,7 +15,7 @@ const { t } = useI18n<MessageSchema>({
 })
 
 const dakotaVersions = ref<Awaited<ReturnType<typeof getDakotaVersions>> | null>(null)
-const classicStream = ref<Record<string, string> | null>(null)
+const serverVersions = ref<Awaited<ReturnType<typeof getServerVersions>> | null>(null)
 
 // Labels mirror DakotaVersionChips.vue so every surface names a package the same way.
 const PACKAGE_LABELS: Record<string, string> = {
@@ -22,10 +23,14 @@ const PACKAGE_LABELS: Record<string, string> = {
   gnome: 'GNOME',
   mesa: 'Mesa',
   systemd: 'systemd',
-  pipewire: 'PipeWire',
   bootc: 'bootc',
-  nvidia: 'NVidia Driver'
+  nvidia: 'NVIDIA'
 }
+
+// Read from projectbluefin/dakota's elements/freedesktop-sdk.bst junction
+// (freedesktop-sdk-26.08*) until buildstream-sbom emits freedesktop-sdk in the SPDX.
+const DAKOTA_FSDK = '26.08'
+const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
 
 // Kernel/init first, then graphics, then desktop. Every key here must be
 // resolvable from the image SBOM — see scripts/lib/image-sbom-registry.js.
@@ -35,78 +40,35 @@ const DAKOTA_KEYS = [
   'bootc',
   'mesa',
   'nvidia',
-  'gnome',
-  'pipewire'
-]
-const CLASSIC_KEYS = [
-  'base',
-  'kernel',
-  'systemd',
-  'mesa',
-  'gnome',
-  'pipewire'
+  'gnome'
 ]
 
 async function loadVersions() {
-  try {
-    dakotaVersions.value = await getDakotaVersions()
-  }
-  catch (error) {
-    if (import.meta.env.DEV) {
-      console.warn('[SectionPicker] failed to load Dakota versions', error)
-    }
-  }
+  await Promise.allSettled([
+    getDakotaVersions()
+      .then((v) => {
+        dakotaVersions.value = v
+      })
+      .catch((error) => {
+        if (import.meta.env.DEV) {
+          console.warn('[SectionPicker] failed to load Dakota versions', error)
+        }
+      }),
+    getServerVersions()
+      .then((v) => {
+        serverVersions.value = v
+      })
+      .catch((error) => {
+        if (import.meta.env.DEV) {
+          console.warn('[SectionPicker] failed to load Server versions', error)
+        }
+      }),
+  ])
 }
 
-async function loadClassicVersions() {
-  try {
-    const response = await fetch(`${import.meta.env.BASE_URL}stream-versions.yml`)
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`)
-    }
-    const streams = load(await response.text()) as { stable?: Record<string, string> } | null
-    classicStream.value = streams?.stable ?? null
-  }
-  catch (error) {
-    if (import.meta.env.DEV) {
-      console.warn('[SectionPicker] failed to load Classic versions', error)
-    }
-  }
+function sortVersionRows(rows: { label: string, value: string }[]) {
+  return [...rows].sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }))
 }
-
-const classicRows = computed(() => {
-  const stream = classicStream.value
-  if (stream?.status !== 'verified') {
-    return []
-  }
-  return CLASSIC_KEYS
-    .filter(key => stream[key])
-    .map(key => ({
-      label: key === 'base'
-        ? 'Base OS'
-        : PACKAGE_LABELS[key] ?? key,
-      value: stream[key]
-    }))
-})
-
-const classicDownloads = computed(() => [
-  {
-    title: t('TryBluefin.Wolves.Cards.Classic'),
-    description: t('TryBluefin.Wolves.Cards.ClassicDescription'),
-    image: 'characters/leaping.webp',
-    wordmark: 'brands/bluefin-classic-logo-dark.svg',
-    href: 'https://docs.projectbluefin.io/downloads/',
-    versionRows: classicRows.value
-  },
-  {
-    title: t('TryBluefin.Wolves.Cards.Lts'),
-    description: t('TryBluefin.Wolves.Cards.LtsDescription'),
-    image: 'characters/achillobator.webp',
-    wordmark: 'brands/bluefin-lts-logo-dark.svg',
-    badgeTitle: t('TryBluefin.Wolves.Cards.ComingSoonBadge'),
-    versionRows: []
-  }
-])
 
 const dakotaRows = computed(() => {
   const v = dakotaVersions.value
@@ -114,27 +76,39 @@ const dakotaRows = computed(() => {
     return []
   }
   const packages = v.packages
-  return DAKOTA_KEYS
-    .filter(key => packages[key])
-    .map(key => ({ label: PACKAGE_LABELS[key] ?? key, value: packages[key] }))
+  const fdsdk = packages['freedesktop-sdk'] ?? DAKOTA_FSDK
+  return sortVersionRows([
+    { label: 'Base OS', value: `FSDK ${fdsdk}` },
+    ...DAKOTA_KEYS
+      .filter(key => packages[key])
+      .map(key => ({ label: PACKAGE_LABELS[key] ?? key, value: packages[key] }))
+  ])
 })
 
-const serverRows = [
-  { label: 'Base OS', value: `FDSDK ${SERVER_VERSIONS.fdsdk}` },
-  { label: PACKAGE_LABELS.kernel, value: SERVER_VERSIONS.kernel },
-  { label: PACKAGE_LABELS.systemd, value: SERVER_VERSIONS.systemd },
-  { label: 'k0s', value: SERVER_VERSIONS.k0s },
-  { label: 'kubeadm', value: SERVER_VERSIONS.kubeadm },
-  { label: 'OpenZFS', value: SERVER_VERSIONS.zfs },
-  { label: PACKAGE_LABELS.nvidia, value: SERVER_VERSIONS.nvidia }
-]
+const serverRows = computed(() => {
+  const pkgs = serverVersions.value?.status === 'verified'
+    ? serverVersions.value.packages
+    : SERVER_VERSIONS
+  return sortVersionRows([
+    { label: 'Base OS', value: `FSDK ${pkgs.fdsdk}` },
+    { label: PACKAGE_LABELS.kernel, value: pkgs.kernel },
+    { label: PACKAGE_LABELS.systemd, value: pkgs.systemd },
+    { label: 'k0s', value: pkgs.k0s },
+    { label: 'kubeadm', value: pkgs.kubeadm },
+    { label: 'OpenZFS', value: pkgs.zfs },
+    { label: PACKAGE_LABELS.nvidia, value: pkgs.nvidia }
+  ])
+})
 
 const downloads = computed(() => [
   {
-    title: t('TryBluefin.Wolves.Cards.Dakota'),
+    title: t('TryBluefin.Wolves.Cards.Bluefin'),
     description: t('TryBluefin.Wolves.Cards.DakotaDescription'),
-    href: '/dakota/',
+    href: DOWNLOADS_PAGE_URL,
+    releaseHref: DOWNLOADS_PAGE_URL,
+    downloadLabel: 'Download ISO',
     image: 'characters/dakota.webp',
+    imageScale: undefined,
     ribbon: t('TryBluefin.Wolves.Cards.BetaRibbon'),
     versionRows: dakotaRows.value
   },
@@ -142,22 +116,17 @@ const downloads = computed(() => [
     title: t('TryBluefin.Wolves.Cards.Server'),
     description: t('TryBluefin.Wolves.Cards.ServerDescription'),
     href: '/server/',
+    releaseHref: DOWNLOADS_PAGE_URL,
+    downloadLabel: t('TryBluefin.DownloadButton'),
     image: 'characters/alamosaurus.webp',
+    // Compensate for transparent padding in alamosaurus.webp (3300x3000, visible height 1913).
+    imageScale: 3000 / 1913,
     ribbon: t('TryBluefin.Wolves.Cards.BetaRibbon'),
-    versionRows: serverRows
-  },
-  {
-    title: t('TryBluefin.Wolves.Cards.Utah'),
-    description: t('TryBluefin.Wolves.Cards.UtahDescription'),
-    href: 'https://github.com/projectbluefin/utah',
-    image: 'characters/utah.webp',
-    badgeTitle: t('TryBluefin.Wolves.Cards.ComingSoonBadge'),
-    versionRows: []
+    versionRows: serverRows.value
   }
 ])
 
 onMounted(loadVersions)
-onMounted(loadClassicVersions)
 </script>
 
 <template>
@@ -169,75 +138,110 @@ onMounted(loadClassicVersions)
         </div>
         <h2>{{ t("TryBluefin.Title") }}</h2>
       </div>
-      <div class="classic-download-grid">
-        <ProductVersionCard
-          v-for="download in classicDownloads"
+      <div class="download-grid">
+        <div
+          v-for="download in downloads"
           :key="download.title"
-          :title="download.title"
-          :description="download.description"
-          :image="download.image"
-          :wordmark="download.wordmark"
-          :href="download.href"
-          :badge-title="download.badgeTitle"
-          :version-rows="download.versionRows"
-        />
-      </div>
-
-      <section class="next-generation-section" aria-labelledby="next-generation-title">
-        <div class="picker-header">
-          <h2 id="next-generation-title">
-            {{ t('NextGeneration.Title') }}
-          </h2>
-          <span class="next-generation-description">{{ t('NextGeneration.Description') }}</span>
-        </div>
-        <div class="wolves-download-grid">
+          class="download-card-column"
+        >
           <ProductVersionCard
-            v-for="download in downloads"
-            :key="download.title"
             :title="download.title"
             :description="download.description"
             :image="download.image"
+            :image-scale="download.imageScale"
             :href="download.href"
-            :badge-title="download.badgeTitle"
             :ribbon="download.ribbon"
             :version-rows="download.versionRows"
           />
+          <a
+            class="btn filled download-btn"
+            :href="download.releaseHref"
+          >
+            <IconDownload aria-hidden="true" />
+            <span>{{ download.downloadLabel }}</span>
+          </a>
         </div>
-      </section>
+      </div>
+      <p
+        class="older-bluefin-note"
+        v-html="renderMarkdownInline(t('TryBluefin.OlderNote'))"
+      />
     </div>
     <SceneVisibilityChecker name="#scene-picker" />
   </section>
 </template>
 
 <style scoped lang="scss">
-.classic-download-grid {
+.download-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
-  margin-bottom: 1.5rem;
 }
 
-.next-generation-section {
-  margin-top: 80px;
+.download-card-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.next-generation-description {
-  display: block;
-  font-size: 1.6rem;
-  line-height: 1.6;
+.download-btn {
+  width: 100%;
+  height: 48px;
+  line-height: 1;
+  border-radius: 10px;
+  justify-content: center;
+  gap: 0.6rem;
+  font-size: 1.55rem;
+  font-weight: 700;
   color: var(--color-text-light);
-  margin-bottom: 30px;
+  background: linear-gradient(135deg, var(--color-blue) 0%, var(--color-blue-dark) 100%);
+  border: 1px solid rgba(var(--color-blue-rgb), 0.7);
+  box-shadow: 0 4px 14px rgba(66, 133, 244, 0.35);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 8px 22px rgba(66, 133, 244, 0.45);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-blue-light);
+    outline-offset: 3px;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
 }
 
-.wolves-download-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .download-btn {
+    transition: none;
+
+    &:hover,
+    &:focus-visible,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+.older-bluefin-note {
+  margin-top: 2rem;
+
+  :deep(a) {
+    color: var(--color-blue-light);
+    text-decoration: underline;
+  }
 }
 
 @media (max-width: 956px) {
-  .classic-download-grid,
-  .wolves-download-grid {
+  .download-grid {
     grid-template-columns: 1fr;
   }
 }

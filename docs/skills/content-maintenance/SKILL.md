@@ -111,28 +111,35 @@ Simplified-only forms are defects.
 
 The main-site download cards are owned by
 `src/components/sections/SectionPicker.vue`; their user-facing copy belongs in
-`src/locales/en-US.json`. Classic and LTS form the `classic-download-grid`
-under Try Bluefin. Dakota, Bluefin Server, and Utah are grouped under the
-`NextGeneration` heading and description in a separate named section. The
-retired Fedora image chooser has no testing entry or runtime component.
-Adding another card changes the rendered component surface and therefore
-needs an explicitly approved design request; do not treat it as a locale-only
-edit.
+`src/locales/en-US.json`. Under the single Try Bluefin header, `.download-grid`
+renders two cards side-by-side: **Bluefin** (`TryBluefin.Wolves.Cards.Bluefin`,
+linking to `https://docs.projectbluefin.io/downloads/`
+with `DakotaDescription` and `dakota-versions.json` rows) and **Bluefin Server** (`TryBluefin.Wolves.Cards.Server`, linking to `/server/`
+with `ServerDescription` and `SERVER_VERSIONS` rows). Both carry the
+`BetaRibbon` corner ribbon. Below both cards, `.older-bluefin-note` renders
+`TryBluefin.OlderNote` via `renderMarkdownInline`, linking to
+`https://docs.projectbluefin.io/downloads/`. `SectionPicker.vue` sorts version
+rows alphabetically (case-insensitive) across both cards and uses
+`ProductVersionCard`'s `imageScale` prop (`3000 / 1913` for `alamosaurus.webp`)
+to equalize visible artwork height. The Bluefin card displays `Base OS: FSDK 26.08`
+(hand-maintained from `projectbluefin/dakota`'s `elements/freedesktop-sdk.bst`
+junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
+Each card column includes a `.download-btn` below the card: both Bluefin
+(`Download ISO`) and Bluefin Server (`TryBluefin.DownloadButton`) link to
+`https://docs.projectbluefin.io/downloads/`.
+
+Legacy keys (`Classic`, `Lts`, `Utah`, `Dakota`) remain in
+`src/locales/en-US.json` so existing locale files do not fail the orphan-key
+check in `src/tests/locale-completeness.test.ts`. Adding another card changes
+the rendered component surface and therefore needs an explicitly approved design
+request; do not treat it as a locale-only edit.
 
 Re-derive the owner and locale source with:
 
 ```bash
-rg -n "TryBluefin.Wolves.Cards|NextGeneration|classic-download-grid|wolves-download-grid" \
+rg -n "TryBluefin\.OlderNote|TryBluefin\.Wolves\.Cards|download-grid" \
   src/components/sections/SectionPicker.vue src/locales/en-US.json
 ```
-
-The Classic card links to `https://docs.projectbluefin.io/downloads/`, which
-keeps all hardware variants available without reviving the retired chooser.
-Its package rows come from `public/stream-versions.yml` only when
-`stable.status` is `verified`; the card remains usable if metadata is absent.
-LTS stays Coming Soon with no download link or package rows, even if an LTS
-feed later becomes available, until the owner authorizes its release. Utah
-links to `https://github.com/projectbluefin/utah` until a dedicated route exists.
 
 Reuse `src/components/common/ProductVersionCard.vue` — the extracted "raptor
 card" — for any new product/download card. Do not author parallel markup or
@@ -386,15 +393,14 @@ filename. When a new Dakota Alpha ISO is released, update `DAKOTA_ISOS` in
 `src/data/dakota-isos.ts` to point to the new ISO filename. If gaming-image evidence is unavailable, do not
 infer OGC Kernel from the NVIDIA driver or a source tree.
 
-Bluefin Server has no version updater or generated version file. Its values
-are hand-maintained in one place, `src/data/server-versions.ts`, which feeds
-both the `/server/` "Releases & Components" box (`ServerVersion.vue`) and the
-front-page Server card rows (`SectionPicker.vue`). Refresh them from the
-attested SPDX asset on the latest `projectbluefin/server` GitHub release
-(`gh attestation verify <spdx> -R projectbluefin/server`), not from `.bst`
-refs. Read the freedesktop-sdk branch from that release commit's
-`elements/freedesktop-sdk.bst` junction. Never substitute Flatcar or another
-product's data.
+Bluefin Server versions are refreshed automatically by `npm run update:server-versions`
+(`scripts/update-server-versions.js`) in `.github/workflows/update-content.yml`,
+which downloads the latest `projectbluefin/server` release SPDX asset, verifies
+its SLSA provenance via `gh attestation verify`, and writes `public/server-versions.json`
+(persisted alongside `public/dakota-versions.json` in the `website-live-data-*`
+Actions cache). `SectionPicker.vue` and `ServerVersion.vue` read `public/server-versions.json`
+at runtime via `getServerVersions()` and fall back to `src/data/server-versions.ts`
+when unavailable. Never substitute Flatcar or another product's data.
 
 ```bash
 tag=$(gh release view -R projectbluefin/server --json tagName -q .tagName)

@@ -40,6 +40,7 @@ jobs:
           path: |
             public/stream-versions.yml
             public/dakota-versions.json
+            public/server-versions.json
             public/flickr-photos.json
             public/contributors.json
             public/experiences
@@ -81,6 +82,11 @@ jobs:
       - name: Verify image SBOMs and update version data
         run: npm run update:image-versions
 
+      - name: Verify Bluefin Server SBOM and update version data
+        run: npm run update:server-versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Update Flickr photos
         run: node scripts/update-flickr-photos.js
 
@@ -104,6 +110,7 @@ jobs:
           path: |
             public/stream-versions.yml
             public/dakota-versions.json
+            public/server-versions.json
             public/flickr-photos.json
             public/contributors.json
             public/experiences
