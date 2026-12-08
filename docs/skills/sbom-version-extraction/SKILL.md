@@ -340,15 +340,25 @@ therefore cannot surface a hidden `missing-provenance` or
 package mapping: that review is human work on the real document.
 
 **Pin an element only when the name is actually ambiguous.** The registry's own
-convention: Dakota pins `kernel`, `mesa`, and `systemd` because BuildStream
-reports those names under several elements; `gnome`, `podman`, `pipewire`,
-`flatpak`, and `bootc` stay name-only. A gratuitous pin converts an upstream
+convention: Dakota pins `kernel`, `mesa`, `systemd`, and `flatpak` because
+BuildStream reports those names under several elements; `gnome`, `podman`,
+`pipewire`, and `bootc` stay name-only. A gratuitous pin converts an upstream
 element rename into `missing-required` — a removed version claim and an alert —
 for no disambiguation benefit. Example: `dakota-nvidia` publishes
 `NVIDIA-Linux-x86` exactly once (`bluefin-nvidia/nvidia-drivers.bst`); the
 similarly named `nvidia-drivers`, `nvidia-container-toolkit`,
 `nvidia-vaapi-driver`, and `nvidia-device-nodes` packages are *different names*
 and cannot collide, so that mapping stays name-only.
+
+**Pick the pin from the SPDX dependency graph, not the higher version.** When a
+name turns ambiguous, list who `DEPENDS_ON` each candidate element in the live
+document's `relationships`. Dakota `flatpak` (issue #1116) split into
+`gnome-build-meta.bst:core-deps/flatpak.bst` (1.18.4; depended on by
+xdg-desktop-portal, malcontent, flatpak-builder, gnome-builder) and
+`freedesktop-sdk.bst:components/flatpak-minimal.bst` (1.18.6; depended on only
+by `core-deps/xdg-desktop-portal-base.bst`). The system flatpak is the former,
+and it matches the value the site already published, even though the minimal
+build is newer.
 
 Note `nvidia-device-nodes` carries a versionInfo of
 `<64 hex>/102`. It is not rejected by the hash guard — the guard only matches a

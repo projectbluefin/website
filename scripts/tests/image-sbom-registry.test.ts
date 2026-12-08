@@ -118,6 +118,9 @@ const dakotaLinuxElements = JSON.parse(
 const dakotaNvidiaDrivers = JSON.parse(
   readFileSync(join(import.meta.dirname, 'fixtures/dakota-nvidia-drivers.spdx.json'), 'utf8'),
 )
+const dakotaFlatpakElements = JSON.parse(
+  readFileSync(join(import.meta.dirname, 'fixtures/dakota-flatpak-elements.spdx.json'), 'utf8'),
+)
 
 function recordFor(id: string) {
   const record = IMAGE_SBOM_REGISTRY.find(r => r.id === id)
@@ -165,6 +168,22 @@ describe('registry selectors resolve known live ambiguities', () => {
       systemd: { name: 'systemd', required: false },
     })
     expect(result.ambiguous.sort()).toEqual(['mesa', 'systemd'])
+  })
+
+  it('pins Dakota flatpak to the gnome-build-meta flatpak element', () => {
+    const { packages } = recordFor('dakota')
+    expect(packages.flatpak.element).toBe('gnome-build-meta.bst:core-deps/flatpak.bst')
+
+    const result = extractMappedVersions(dakotaFlatpakElements, { flatpak: packages.flatpak })
+    expect(result.ambiguous).toEqual([])
+    expect(result.values.flatpak).toBe('1.18.4')
+  })
+
+  it('is ambiguous for Dakota flatpak without the element pin', () => {
+    const result = extractMappedVersions(dakotaFlatpakElements, {
+      flatpak: { name: 'flatpak', required: false },
+    })
+    expect(result.ambiguous).toEqual(['flatpak'])
   })
 
   it('pins Bluefin podman to the RPM database cataloger', () => {
