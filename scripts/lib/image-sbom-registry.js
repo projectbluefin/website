@@ -218,7 +218,13 @@ export const IMAGE_SBOM_REGISTRY = Object.freeze([
       systemd: { name: 'systemd', element: 'gnome-build-meta.bst:core-deps/systemd-base.bst', required: false },
       podman: { name: 'podman', required: false },
       pipewire: { name: 'pipewire', required: false },
-      flatpak: { name: 'flatpak', required: false },
+      // Reviewed against the published SPDX (sha256:eea07092…) for image
+      // sha256:5ff420cf…: `flatpak` 1.18.6 also appears under
+      // freedesktop-sdk's components/flatpak-minimal.bst, which only
+      // xdg-desktop-portal-base depends on. The flatpak the system ships, and
+      // that xdg-desktop-portal, malcontent and flatpak-builder depend on, is
+      // gnome-build-meta's core-deps/flatpak.bst.
+      flatpak: { name: 'flatpak', element: 'gnome-build-meta.bst:core-deps/flatpak.bst', required: false },
       bootc: { name: 'bootc', required: false },
     },
   }),
