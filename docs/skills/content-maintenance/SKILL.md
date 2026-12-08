@@ -469,6 +469,17 @@ during site builds (`npm run build`).
   node scripts/generate-social-cards.js --all   # Pre-render all 36 cards into public/cards/
   ```
 
+## Growth chart (Count Me)
+
+`scripts/update-growth-chart.js` fetches `ublue-os/countme`
+`main/growth_bluefins.svg` daily via `Update Live Data`
+(`.github/workflows/update-content.yml`), validates it with `assertSafeSvg()`
+(rejecting active elements, event handlers, script/HTML URIs, and external
+`href`s while allowing internal `#` glyph references), and recolors it into
+`src/assets/svg/growth_bluefins.svg`. The matplotlib chart title `<g>` is
+matched by its `<!-- Weekly Active Devices -->` comment rather than a hardcoded
+`text_N` ID, because matplotlib increments `text_N` as new axis ticks are added.
+
 ## Sources
 
 - ORAS referrer discovery and JSON output: `/oras-project/oras`
