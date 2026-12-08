@@ -1,5 +1,4 @@
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -82,12 +81,12 @@ function runMain(response: { status?: number, statusText?: string, body?: string
 }
 
 describe('update-growth-chart main()', () => {
-  it('fetches the chart from an immutable countme commit, never a branch', () => {
+  it('fetches the latest chart from ublue-os/countme main', () => {
     const run = runMain({ status: 404, statusText: 'Not Found' })
 
     expect(run.urls).toHaveLength(1)
-    expect(run.urls[0]).toMatch(
-      /^https:\/\/raw\.githubusercontent\.com\/ublue-os\/countme\/[0-9a-f]{40}\/growth_bluefins\.svg$/,
+    expect(run.urls[0]).toBe(
+      'https://raw.githubusercontent.com/ublue-os/countme/main/growth_bluefins.svg',
     )
   })
 
@@ -100,26 +99,23 @@ describe('update-growth-chart main()', () => {
     expect(run.chart).toBe(PREVIOUS_CHART)
   })
 
-  it('refuses a downloaded chart whose bytes do not match the pinned checksum', () => {
-    const tampered = '<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#ffffff"/></svg>'
-    const actual = createHash('sha256').update(tampered).digest('hex')
+  it('writes and recolors a valid downloaded SVG', () => {
+    const upstream = '<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#ffffff"/><g id="text_18"><!-- Weekly Active Devices --></g></svg>'
+    const run = runMain({ body: upstream })
 
-    const run = runMain({ body: tampered })
-
-    expect(run.status).toBe(1)
-    expect(run.stderr).toMatch(
-      new RegExp(`growth chart checksum mismatch: expected [0-9a-f]{64}, got ${actual}\\.`),
-    )
-    expect(run.stderr).toContain('pin the new commit SHA and checksum together')
-    expect(run.stdout).not.toContain('wrote')
-    expect(run.chart).toBe(PREVIOUS_CHART)
+    expect(run.status).toBe(0)
+    expect(run.stdout).toContain('[growth-chart] wrote')
+    expect(run.chart).toContain('#0c1016')
+    expect(run.chart).toContain('<g id="text_18" style="fill: #bdbdbd"><!-- Weekly Active Devices --></g>')
+    expect(run.chart).not.toContain('#ffffff')
   })
 
-  it('never writes scriptable content that fails the checksum, even if it is a valid SVG', () => {
+  it('refuses scriptable or external SVG content and keeps the previous chart', () => {
     const run = runMain({ body: '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><rect/></svg>' })
 
     expect(run.status).toBe(1)
-    expect(run.stderr).toContain('checksum mismatch')
+    expect(run.stderr).toContain('refusing to deploy')
+    expect(run.stdout).not.toContain('wrote')
     expect(run.chart).toBe(PREVIOUS_CHART)
     expect(run.chart).not.toContain('onload')
   })
