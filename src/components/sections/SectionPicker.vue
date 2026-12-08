@@ -4,7 +4,6 @@ import { IconDownload } from '@iconify-prerendered/vue-mdi'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getDakotaVersions, getServerVersions } from '../../composables'
-import { DAKOTA_ISOS } from '../../data/dakota-isos'
 import { SERVER_VERSIONS } from '../../data/server-versions'
 import { renderMarkdownInline } from '../../utils/markdown'
 
@@ -31,7 +30,7 @@ const PACKAGE_LABELS: Record<string, string> = {
 // Read from projectbluefin/dakota's elements/freedesktop-sdk.bst junction
 // (freedesktop-sdk-26.08*) until buildstream-sbom emits freedesktop-sdk in the SPDX.
 const DAKOTA_FSDK = '26.08'
-const DAKOTA_ISO_BASE = 'https://projectbluefin.dev'
+const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
 
 // Kernel/init first, then graphics, then desktop. Every key here must be
 // resolvable from the image SBOM — see scripts/lib/image-sbom-registry.js.
@@ -105,10 +104,9 @@ const downloads = computed(() => [
   {
     title: t('TryBluefin.Wolves.Cards.Bluefin'),
     description: t('TryBluefin.Wolves.Cards.DakotaDescription'),
-    href: `${DAKOTA_ISO_BASE}/${DAKOTA_ISOS[0].filename}`,
-    releaseHref: `${DAKOTA_ISO_BASE}/${DAKOTA_ISOS[0].filename}`,
-    downloadLabel: DAKOTA_ISOS[0].label,
-    external: false,
+    href: DOWNLOADS_PAGE_URL,
+    releaseHref: DOWNLOADS_PAGE_URL,
+    downloadLabel: 'Download ISO',
     image: 'characters/dakota.webp',
     imageScale: undefined,
     ribbon: t('TryBluefin.Wolves.Cards.BetaRibbon'),
@@ -118,9 +116,8 @@ const downloads = computed(() => [
     title: t('TryBluefin.Wolves.Cards.Server'),
     description: t('TryBluefin.Wolves.Cards.ServerDescription'),
     href: '/server/',
-    releaseHref: 'https://github.com/projectbluefin/server/releases/latest',
+    releaseHref: DOWNLOADS_PAGE_URL,
     downloadLabel: t('TryBluefin.DownloadButton'),
-    external: true,
     image: 'characters/alamosaurus.webp',
     // Compensate for transparent padding in alamosaurus.webp (3300x3000, visible height 1913).
     imageScale: 3000 / 1913,
@@ -159,8 +156,6 @@ onMounted(loadVersions)
           <a
             class="btn filled download-btn"
             :href="download.releaseHref"
-            :target="download.external ? '_blank' : undefined"
-            :rel="download.external ? 'noopener noreferrer' : undefined"
           >
             <IconDownload aria-hidden="true" />
             <span>{{ download.downloadLabel }}</span>

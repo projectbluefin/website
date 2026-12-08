@@ -1,7 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { DAKOTA_ISOS } from '../data/dakota-isos'
 import { SERVER_VERSIONS } from '../data/server-versions'
 import { i18n } from '../locales/schema'
 
@@ -70,7 +69,7 @@ function versionRows(card: ReturnType<ReturnType<typeof mount>['get']>) {
   ])
 }
 
-const BLUEFIN_ISO_URL = `https://projectbluefin.dev/${DAKOTA_ISOS[0].filename}`
+const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
 
 describe('sectionPicker.vue', () => {
   afterEach(() => {
@@ -88,7 +87,7 @@ describe('sectionPicker.vue', () => {
 
     const cards = wrapper.get('.download-grid').findAll('.card-box')
     expect(cards).toHaveLength(2)
-    expect(cards.map(card => card.attributes('href'))).toEqual([BLUEFIN_ISO_URL, '/server/'])
+    expect(cards.map(card => card.attributes('href'))).toEqual([DOWNLOADS_PAGE_URL, '/server/'])
     expect(cards.map(card => card.get('.card-title').text())).toEqual(['Bluefin', 'Bluefin Server'])
     expect(wrapper.html()).not.toContain('/dakota/')
   })
@@ -98,7 +97,7 @@ describe('sectionPicker.vue', () => {
     await flushPromises()
     const ribbonOf = (href: string) => wrapper.get(`a.card-box[href="${href}"]`).find('.corner-ribbon')
 
-    expect(ribbonOf(BLUEFIN_ISO_URL).text()).toBe('Beta')
+    expect(ribbonOf(DOWNLOADS_PAGE_URL).text()).toBe('Beta')
     expect(ribbonOf('/server/').text()).toBe('Beta')
     expect(wrapper.findAll('.corner-ribbon')).toHaveLength(2)
     expect(wrapper.findAll('.alpha-badge')).toHaveLength(0)
@@ -116,16 +115,16 @@ describe('sectionPicker.vue', () => {
     expect(columns).toHaveLength(2)
 
     const bluefinBtn = columns[0].get('a.download-btn')
-    expect(bluefinBtn.text()).toBe(DAKOTA_ISOS[0].label)
-    expect(bluefinBtn.attributes('href')).toBe(`https://projectbluefin.dev/${DAKOTA_ISOS[0].filename}`)
+    expect(bluefinBtn.text()).toBe('Download ISO')
+    expect(bluefinBtn.attributes('href')).toBe(DOWNLOADS_PAGE_URL)
     expect(bluefinBtn.attributes('target')).toBeUndefined()
     expect(bluefinBtn.attributes('rel')).toBeUndefined()
 
     const serverBtn = columns[1].get('a.download-btn')
     expect(serverBtn.text()).toBe('Download Latest Release')
-    expect(serverBtn.attributes('href')).toBe('https://github.com/projectbluefin/server/releases/latest')
-    expect(serverBtn.attributes('target')).toBe('_blank')
-    expect(serverBtn.attributes('rel')).toBe('noopener noreferrer')
+    expect(serverBtn.attributes('href')).toBe(DOWNLOADS_PAGE_URL)
+    expect(serverBtn.attributes('target')).toBeUndefined()
+    expect(serverBtn.attributes('rel')).toBeUndefined()
   })
 
   it('renders the older Bluefin documentation note below both cards', async () => {
@@ -187,7 +186,7 @@ describe('sectionPicker.vue', () => {
       }
     })
     await flushPromises()
-    const bluefin = wrapper.get(`a.card-box[href="${BLUEFIN_ISO_URL}"]`)
+    const bluefin = wrapper.get(`a.card-box[href="${DOWNLOADS_PAGE_URL}"]`)
 
     expect(versionRows(bluefin)).toEqual([
       ['Base OS', 'FSDK 26.08.6'],
@@ -202,7 +201,7 @@ describe('sectionPicker.vue', () => {
 
   it('scales alamosaurus artwork to match dakota visible height', async () => {
     const wrapper = await mountPicker()
-    const dakotaImage = wrapper.get(`a.card-box[href="${BLUEFIN_ISO_URL}"] .card-image`)
+    const dakotaImage = wrapper.get(`a.card-box[href="${DOWNLOADS_PAGE_URL}"] .card-image`)
     const serverImage = wrapper.get('a.card-box[href="/server/"] .card-image')
 
     expect(dakotaImage.attributes('style')).not.toContain('background-size')

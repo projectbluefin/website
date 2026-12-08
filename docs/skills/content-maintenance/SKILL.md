@@ -113,7 +113,7 @@ The main-site download cards are owned by
 `src/components/sections/SectionPicker.vue`; their user-facing copy belongs in
 `src/locales/en-US.json`. Under the single Try Bluefin header, `.download-grid`
 renders two cards side-by-side: **Bluefin** (`TryBluefin.Wolves.Cards.Bluefin`,
-linking to the Dakota ISO `https://projectbluefin.dev/<DAKOTA_ISOS[0].filename>`
+linking to `https://docs.projectbluefin.io/downloads/`
 with `DakotaDescription` and `dakota-versions.json` rows) and **Bluefin Server** (`TryBluefin.Wolves.Cards.Server`, linking to `/server/`
 with `ServerDescription` and `SERVER_VERSIONS` rows). Both carry the
 `BetaRibbon` corner ribbon. Below both cards, `.older-bluefin-note` renders
@@ -124,10 +124,9 @@ rows alphabetically (case-insensitive) across both cards and uses
 to equalize visible artwork height. The Bluefin card displays `Base OS: FSDK 26.08`
 (hand-maintained from `projectbluefin/dakota`'s `elements/freedesktop-sdk.bst`
 junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
-Each card column includes a `.download-btn` below the card: Bluefin links to the
-Dakota ISO (`https://projectbluefin.dev/<DAKOTA_ISOS[0].filename>`), and Bluefin
-Server (`TryBluefin.DownloadButton`) links to
-`https://github.com/projectbluefin/server/releases/latest`.
+Each card column includes a `.download-btn` below the card: both Bluefin
+(`Download ISO`) and Bluefin Server (`TryBluefin.DownloadButton`) link to
+`https://docs.projectbluefin.io/downloads/`.
 
 Legacy keys (`Classic`, `Lts`, `Utah`, `Dakota`) remain in
 `src/locales/en-US.json` so existing locale files do not fail the orphan-key
