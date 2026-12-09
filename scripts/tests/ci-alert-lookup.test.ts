@@ -29,7 +29,7 @@ describe('ci-alert existing alert lookup step', () => {
     expect(step!.uses).toBe('projectbluefin/actions/actions/find-alert-issue@v1')
     expect(step!.run).toBeUndefined()
     expect(step!.with).toEqual({
-      title: '[CI] ${{ github.event.workflow_run.name }} failed on main',
+      title: `[CI] \${{ github.event.workflow_run.name }} failed on main`,
     })
   })
 })
