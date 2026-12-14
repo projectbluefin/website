@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/{main,dakota-main,server-main,wolves-main,wolves-teaser-main}.ts",
+    "scripts/**/*.{js,mjs,ts}",
+    "tests/*.mjs"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,vue}",
+    "scripts/**/*.{js,mjs,ts}",
+    "tests/**/*.mjs"
+  ],
+  "rules": {
+    "files": "error",
+    "dependencies": "off",
+    "unlisted": "off",
+    "binaries": "off",
+    "unresolved": "off",
+    "exports": "off",
+    "types": "off",
+    "enumMembers": "off",
+    "nsExports": "off",
+    "nsTypes": "off",
+    "duplicates": "off",
+    "catalog": "off"
+  }
+}

@@ -28,6 +28,9 @@ jobs:
         run: npm run check:docs
       - run: npm run lint
       - run: npm run typecheck
+      # Report-only until the first clean run is observed in CI, then drop
+      # --no-exit-code via `npm run knip` (projectbluefin/website#1133).
+      - run: npm run knip:report
       - name: Install playlist test dependency
         run: sudo apt-get update && sudo apt-get install --yes yt-dlp
       - run: npm run test:run -- --coverage
