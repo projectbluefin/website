@@ -99,9 +99,16 @@ Full code checks:
 ```bash
 npm run lint
 npm run typecheck
+npm run knip:report
 npm run test:gate
 npm run build
 ```
+
+`knip:report` is the report-only unreferenced-files gate (#1133): it reports
+files under `src/`, `scripts/`, or `tests/` that nothing reaches, without
+failing. Delete a flagged file if it is truly unreferenced, or add its
+specific path to `ignore` in `knip.json` if it is invoked manually. Do not
+widen knip `entry` with a glob over `scripts/` or `tests/`.
 
 ## Common Rationalizations
 

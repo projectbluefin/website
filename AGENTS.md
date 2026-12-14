@@ -122,8 +122,13 @@ Run exactly one dev server. `npm run test:gate` is the test signal, not
 `npm run test:run`: the suite carries a recorded baseline of known failures in
 `tests/known-failures.txt` and the gate fails only on new ones.
 
-`npm run knip:report` is the CI knip step (report-only, #1133).
-`npm run knip` exits non-zero on unreferenced files.
+`npm run knip:report` is the report-only unreferenced-files gate (#1133): it
+lists files under `src/`, `scripts/`, or `tests/` that no entry point, import,
+or test reaches, and never fails CI yet. When it flags a file, delete it if it
+is truly unreferenced, or add that specific path to `ignore` in `knip.json` if
+it is invoked manually (for example from these docs). Do not widen `entry`
+with a glob — that makes orphaned files unflaggable again. `npm run knip`
+runs the same check strictly.
 
 For documentation-only changes:
 

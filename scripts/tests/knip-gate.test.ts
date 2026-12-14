@@ -12,6 +12,7 @@ const knip = JSON.parse(readFileSync(resolve(root, 'knip.json'), 'utf8')) as {
   $schema: string
   entry: string[]
   project: string[]
+  ignore?: string[]
   rules: { [rule: string]: string }
 }
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
@@ -32,11 +33,7 @@ describe('knip unreferenced-files gate', () => {
     }
   })
 
-  it('pins the schema to the installed knip version', () => {
-    expect(knip.$schema).toBe(`https://unpkg.com/knip@${pkg.devDependencies.knip}/schema.json`)
-  })
-
-  it('reaches every production entry point', () => {
+  it('reaches every production entry point without blanket script entries', () => {
     const joined = knip.entry.join('\n')
     for (const main of [
       'main',
@@ -45,19 +42,30 @@ describe('knip unreferenced-files gate', () => {
       'wolves-main',
       'wolves-teaser-main'
     ]) { expect(joined).toContain(main) }
-    expect(joined).toContain('tests/*.mjs')
-    expect(joined).not.toContain('scripts/**/*')
-    for (const entry of knip.entry.filter(e => e.startsWith('scripts/') && !e.includes('*'))) {
-      expect(existsSync(resolve(root, entry)), `${entry} entry must exist on disk`).toBe(true)
+    // Scripts/tests named in package.json, workflows, or the vitest config
+    // are entries via knip's own plugins. A blanket entry glob over
+    // scripts/ or tests/ would make every helper (e.g. scripts/lib/*)
+    // reachable by definition and therefore unflaggable (#1133).
+    expect(joined).not.toContain('scripts/')
+    expect(joined).not.toContain('tests/')
+    // Manual-only scripts belong in `ignore` as specific files, never globs.
+    // Current entries are invoked by hand from docs, not by import:
+    // scripts/guardian-cards/* (docs/skills/guardian-character-cards),
+    // scripts/wolves-cue-at.mjs + wolves-frame-audit.mjs (AGENTS.md /
+    // docs/reference/wolves-test-harnesses.md),
+    // scripts/tests/fixtures/github-script-runner.mjs (run by path from
+    // workflow-sbom-policy.test.ts), and tests/*.mjs harnesses
+    // (docs/reference/wolves-test-harnesses.md inventory).
+    for (const ignored of knip.ignore ?? []) {
+      expect(ignored, `ignore entry ${ignored} must be a specific file, not a glob`).not.toContain('*')
     }
-    for (const script of [
-      'scripts/check-docs.mjs',
-      'scripts/test-baseline.mjs',
-      'scripts/update-flickr-photos.js',
-      'scripts/update-growth-chart.js'
-    ]) {
-      expect(joined).toContain(script)
-    }
+    // The checked scope still covers src/, scripts/, and tests/.
+    expect(knip.project.join('\n')).toContain('scripts/')
+    expect(knip.project.join('\n')).toContain('tests/')
+  })
+
+  it('pins the schema to the installed knip major', () => {
+    expect(knip.$schema).toBe(`https://unpkg.com/knip@${pkg.devDependencies.knip}/schema.json`)
   })
 
   it('is wired into CI after typecheck and as package scripts', () => {
@@ -74,7 +82,8 @@ describe('knip unreferenced-files gate', () => {
   it('keeps the motivating orphan deleted', () => {
     expect(existsSync(resolve(root, 'src/components/wolves/WolvesControlBar.vue'))).toBe(false)
   })
-  it('documents the knip commands for contributors', () => {
+
+  it('documents the knip check for contributors', () => {
     const agents = readFileSync(resolve(root, 'AGENTS.md'), 'utf8')
     expect(agents).toContain('npm run knip:report')
     expect(agents).toContain('`npm run knip`')
