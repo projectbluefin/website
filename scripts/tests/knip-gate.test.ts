@@ -64,7 +64,7 @@ describe('knip unreferenced-files gate', () => {
     expect(knip.project.join('\n')).toContain('tests/')
   })
 
-  it('pins the schema to the installed knip major', () => {
+  it('pins the schema to the installed knip version', () => {
     expect(knip.$schema).toBe(`https://unpkg.com/knip@${pkg.devDependencies.knip}/schema.json`)
   })
 
