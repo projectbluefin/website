@@ -1,14 +1,34 @@
 {
-  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
-    "src/{main,dakota-main,server-main,wolves-main,wolves-teaser-main}.ts",
-    "scripts/**/*.{js,mjs,ts}",
-    "tests/*.mjs"
+    "src/{main,dakota-main,server-main,wolves-main,wolves-teaser-main}.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx,vue}",
     "scripts/**/*.{js,mjs,ts}",
     "tests/**/*.mjs"
+  ],
+  "ignore": [
+    "scripts/guardian-cards/capture-scenes.mjs",
+    "scripts/guardian-cards/generate.mjs",
+    "scripts/tests/fixtures/github-script-runner.mjs",
+    "scripts/wolves-cue-at.mjs",
+    "scripts/wolves-frame-audit.mjs",
+    "tests/navbar-visual.mjs",
+    "tests/wolves-buffer-parking.mjs",
+    "tests/wolves-directors-cut-finale.mjs",
+    "tests/wolves-directors-cut-prologue.mjs",
+    "tests/wolves-directors-cut-slides.mjs",
+    "tests/wolves-ghosts-boundary.mjs",
+    "tests/wolves-immersive-layout.mjs",
+    "tests/wolves-intro-destiny-toggle.mjs",
+    "tests/wolves-intro-segments.mjs",
+    "tests/wolves-intro-silence.mjs",
+    "tests/wolves-lobby-directors-cut-cta.mjs",
+    "tests/wolves-lobby-progress.mjs",
+    "tests/wolves-trackzero-handoff-probe.mjs",
+    "tests/wolves-trackzero-sidecar-real-player.mjs",
+    "tests/wolves-transition-chat.mjs"
   ],
   "rules": {
     "files": "error",

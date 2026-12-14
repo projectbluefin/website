@@ -9,8 +9,10 @@ import { describe, expect, it } from 'vitest'
 // the orphan that motivated it does not creep back.
 const root = resolve(process.cwd())
 const knip = JSON.parse(readFileSync(resolve(root, 'knip.json'), 'utf8')) as {
+  $schema: string
   entry: string[]
   project: string[]
+  ignore?: string[]
   rules: { [rule: string]: string }
 }
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
@@ -31,7 +33,7 @@ describe('knip unreferenced-files gate', () => {
     }
   })
 
-  it('reaches every production entry point', () => {
+  it('reaches every production entry point without blanket script entries', () => {
     const joined = knip.entry.join('\n')
     for (const main of [
       'main',
@@ -40,7 +42,31 @@ describe('knip unreferenced-files gate', () => {
       'wolves-main',
       'wolves-teaser-main'
     ]) { expect(joined).toContain(main) }
-    expect(knip.entry.join('\n')).toContain('tests/*.mjs')
+    // Scripts/tests named in package.json, workflows, or the vitest config
+    // are entries via knip's own plugins. A blanket entry glob over
+    // scripts/ or tests/ would make every helper (e.g. scripts/lib/*)
+    // reachable by definition and therefore unflaggable (#1133).
+    expect(joined).not.toContain('scripts/')
+    expect(joined).not.toContain('tests/')
+    // Manual-only scripts belong in `ignore` as specific files, never globs.
+    // Current entries are invoked by hand from docs, not by import:
+    // scripts/guardian-cards/* (docs/skills/guardian-character-cards),
+    // scripts/wolves-cue-at.mjs + wolves-frame-audit.mjs (AGENTS.md /
+    // docs/reference/wolves-test-harnesses.md),
+    // scripts/tests/fixtures/github-script-runner.mjs (run by path from
+    // workflow-sbom-policy.test.ts), and tests/*.mjs harnesses
+    // (docs/reference/wolves-test-harnesses.md inventory).
+    for (const ignored of knip.ignore ?? []) {
+      expect(ignored, `ignore entry ${ignored} must be a specific file, not a glob`).not.toContain('*')
+    }
+    // The checked scope still covers src/, scripts/, and tests/.
+    expect(knip.project.join('\n')).toContain('scripts/')
+    expect(knip.project.join('\n')).toContain('tests/')
+  })
+
+  it('pins the schema to the installed knip major', () => {
+    const major = pkg.devDependencies.knip.split('.')[0]
+    expect(knip.$schema).toContain(`knip@${major}/`)
   })
 
   it('is wired into CI after typecheck and as package scripts', () => {
