@@ -70,6 +70,9 @@
     "wrangler": "4.173.1"
   },
   "overrides": {
-    "tinypool": "^2.2.0"
+    "tinypool": "^2.2.0",
+    "js-beautify": {
+      "glob": "^15.0.0"
+    }
   }
 }
