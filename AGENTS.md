@@ -112,6 +112,7 @@ npm install --include=dev
 npm run dev -- --host :: --port 5173 --strictPort
 npm run lint
 npm run typecheck
+npm run knip:report
 npm run test:gate
 npm run build
 npm run preview
@@ -120,6 +121,9 @@ npm run preview
 Run exactly one dev server. `npm run test:gate` is the test signal, not
 `npm run test:run`: the suite carries a recorded baseline of known failures in
 `tests/known-failures.txt` and the gate fails only on new ones.
+
+`npm run knip:report` is the CI knip step (report-only, #1133).
+`npm run knip` exits non-zero on unreferenced files.
 
 For documentation-only changes:
 
