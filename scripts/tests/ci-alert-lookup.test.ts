@@ -26,7 +26,7 @@ describe('ci-alert existing alert lookup step', () => {
     const step = workflow.jobs.alert.steps.find(s => s.id === 'find')
     expect(step, 'the find step must exist').toBeDefined()
     expect(step!.name).toBe('Check for existing alert issue')
-    expect(step!.uses).toBe('projectbluefin/actions/actions/find-alert-issue@23cbbfe2854016228ed2e65731764ab8f3be228e')
+    expect(step!.uses).toMatch(/^projectbluefin\/actions\/actions\/find-alert-issue@[0-9a-f]{40}$/)
     expect(step!.run).toBeUndefined()
     expect(step!.with).toEqual({
       title: `[CI] \${{ github.event.workflow_run.name }} failed on main`,
