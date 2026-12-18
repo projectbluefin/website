@@ -70,19 +70,6 @@ does not replace `validation`, `design-gate`, or the Wolves skills.
    PR readiness is proved by CI/preview for the feature-branch SHA. Production
    verification happens only after the queue has merged the PR.
 
-### Returned PR rebases
-
-For an existing PR returned with a base conflict, refresh its base and head and
-inspect open PRs before rewriting history. Check whether the PR is a native
-stack layer; rebase and push a stack as a whole, never one layer by itself. For
-a standalone PR, fetch the production base and rebase onto it. Git may skip
-commits whose changes already landed through a merged PR, so inspect the
-resulting diff and confirm the intended change remains. Preserve existing
-authors, messages, and trailers. Sign off only new commits with
-`git commit -s`; do not use `--signoff` to add trailers to existing author
-commits. After rewriting history, push the same PR branch with
-`--force-with-lease` against the previously verified remote head.
-
 8. **Merge through the queue, never directly.** When a ruleset requires a
    merge queue, `gh pr merge --merge` prints `! The merge strategy for main is
    set by the merge queue` and does **not** enqueue the PR. It stays `OPEN`
@@ -140,6 +127,19 @@ commits. After rewriting history, push the same PR branch with
     merged/closed PR branches, clean worktrees with no open PR, unpublished
     clean branches, detached worktrees, and prunable metadata. It never deletes
     automatically because dirty state and unique commits require human review.
+
+### Returned PR rebases
+
+For an existing PR returned with a base conflict, refresh its base and head and
+inspect open PRs before rewriting history. Check whether the PR is a native
+stack layer; rebase and push a stack as a whole, never one layer by itself. For
+a standalone PR, fetch the production base and rebase onto it. Git may skip
+commits whose changes already landed through a merged PR, so inspect the
+resulting diff and confirm the intended change remains. Preserve existing
+authors, messages, and trailers. Sign off only new commits with
+`git commit -s`; do not use `--signoff` to add trailers to existing author
+commits. After rewriting history, push the same PR branch with
+`--force-with-lease` against the previously verified remote head.
 
 ## Commit attribution
 
