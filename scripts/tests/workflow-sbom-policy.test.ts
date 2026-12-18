@@ -54,9 +54,13 @@ function getActionSteps(workflow: Workflow): WorkflowStep[] {
 describe('update-content.yml workflow policy', () => {
   const workflow = loadWorkflow()
 
-  it('runs on a daily schedule', () => {
-    const crons = workflow.on?.schedule?.map(s => s.cron) ?? []
-    expect(crons).toContain('0 10 * * *')
+  it('triggers on dakota-release dispatch without a cron schedule and serializes runs', () => {
+    expect(workflow.on?.schedule).toBeUndefined()
+    expect(workflow.on?.repository_dispatch?.types).toContain('dakota-release')
+    expect(workflow.concurrency).toEqual({
+      group: 'update-live-data',
+      'cancel-in-progress': false,
+    })
   })
 
   it('has empty top-level permissions', () => {
