@@ -58,7 +58,7 @@ describe('update-content.yml workflow policy', () => {
     expect(workflow.on?.schedule).toBeUndefined()
     expect(workflow.on?.repository_dispatch?.types).toContain('dakota-release')
     expect(workflow.concurrency).toEqual({
-      group: 'update-live-data',
+      'group': 'update-live-data',
       'cancel-in-progress': false,
     })
   })
