@@ -5,10 +5,10 @@ import { load } from 'js-yaml'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Policy tests for the daily SBOM verification workflow.
+ * Policy tests for the release-triggered SBOM verification workflow.
  *
  * These tests assert the workflow's security posture and operational contract:
- * least-privilege permissions, pinned actions, correct schedule, and that it
+ * least-privilege permissions, pinned actions, correct triggers, and that it
  * delegates to the single production command.
  */
 
@@ -54,9 +54,13 @@ function getActionSteps(workflow: Workflow): WorkflowStep[] {
 describe('update-content.yml workflow policy', () => {
   const workflow = loadWorkflow()
 
-  it('runs on a daily schedule', () => {
-    const crons = workflow.on?.schedule?.map(s => s.cron) ?? []
-    expect(crons).toContain('0 10 * * *')
+  it('triggers on dakota-release dispatch without a cron schedule and serializes runs', () => {
+    expect(workflow.on?.schedule).toBeUndefined()
+    expect(workflow.on?.repository_dispatch?.types).toContain('dakota-release')
+    expect(workflow.concurrency).toEqual({
+      'group': 'update-live-data',
+      'cancel-in-progress': false,
+    })
   })
 
   it('has empty top-level permissions', () => {
@@ -310,7 +314,8 @@ describe('update-content.yml restores the previous live data', () => {
 // deploy.yml restores the same live-data cache (path includes public/experiences)
 // over the committed catalogue.json when it pushes to main, so without the same
 // reconcile it ships a site missing an album that was already ingested and
-// committed, until the next daily run saves a fresh cache.
+// committed, until the next release-triggered or manually dispatched run
+// saves a fresh cache.
 describe('deploy.yml restores the committed catalogue over cache', () => {
   const DEPLOY_WORKFLOW_PATH = resolve(process.cwd(), '.github/workflows/deploy.yml')
   const loadDeploy = () => load(readFileSync(DEPLOY_WORKFLOW_PATH, 'utf8')) as Workflow

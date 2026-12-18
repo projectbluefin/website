@@ -1,7 +1,7 @@
 /**
  * Execute the SBOM issue plan against the GitHub API.
  *
- * This module exists so the daily workflow's `github-script` step stays a
+ * This module exists so the live-data workflow's `github-script` step stays a
  * two-line loader. A relative `await import('./scripts/...')` inside
  * `actions/github-script` resolves against the action's own bundle directory,
  * not the checked-out repository, so it silently fails there and cannot be
@@ -104,7 +104,7 @@ export async function syncSbomIssues(deps) {
 /**
  * Create or update the single issue that reports a failed live-data run.
  *
- * Deduplicated by exact title: a daily job that opens a new issue per failure
+ * Deduplicated by exact title: a workflow that opens a new issue per failure
  * buries the one issue anybody would read under a month of copies.
  *
  * @param {{ github: object, context: object, core?: object }} deps

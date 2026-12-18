@@ -59,7 +59,8 @@ jobs:
       # never hold a fresher catalogue than the committed one. This job restores
       # the same cache (path includes `public/experiences`) over the committed
       # catalogue, so a cache from before an ingest ships a site missing the new
-      # album until the next daily run saves a fresh one. Restore the committed
+      # album until the next release-triggered or manually dispatched run saves
+      # a fresh one. Restore the committed
       # catalogue over the cache, exactly as in update-content.yml.
       - name: Restore committed catalogue over cache
         run: git checkout HEAD -- public/experiences/catalogue.json

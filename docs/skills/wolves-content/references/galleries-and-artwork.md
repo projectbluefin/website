@@ -220,18 +220,18 @@ live feed has hundreds of single-photo events, and dealing every bucket once per
 round put all of them in round one.
 
 
-## Wire every generated feed into the daily refresh
+## Wire every generated feed into the release-paced refresh
 
-The "Update Live Data" workflow (`update-content.yml`) runs daily. It refreshed
-Flickr photos while `update:back-catalogue` was wired into nothing, so album
-metadata sat at whatever a human last ran locally. A single regeneration then
-pulled six track changes and replaced a `[ Redacted ]` subtitle that had been
-resolved upstream long before.
+The "Update Live Data" workflow (`update-content.yml`) runs on Dakota releases
+or manual dispatches. It refreshed Flickr photos while `update:back-catalogue`
+was wired into nothing, so album metadata sat at whatever a human last ran
+locally. A single regeneration then pulled six track changes and replaced a
+`[ Redacted ]` subtitle that had been resolved upstream long before.
 
 The catalogue generator shells out to `yt-dlp`, which is unreliable from CI, so
-the daily job runs `--metadata-only`: album prose and cover art over plain
-`fetch`, no scraping. It exits non-zero when an upstream album is missing from
-the catalogue entirely, because that genuinely needs a human with `yt-dlp`.
+the release-paced job runs `--metadata-only`: album prose and cover art over
+plain `fetch`, no scraping. It exits non-zero when an upstream album is missing
+from the catalogue entirely, because that genuinely needs a human with `yt-dlp`.
 
-When adding a generated feed, check it is actually scheduled. "There is a script
-for it" is not the same as "it runs".
+When adding a generated feed, check it runs in the release-paced workflow.
+"There is a script for it" is not the same as "it runs".

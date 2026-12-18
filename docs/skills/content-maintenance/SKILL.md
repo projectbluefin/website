@@ -418,12 +418,14 @@ npm run check:image-sboms       # Manual, read-only live verification (exits non
 npm run update:image-versions   # Regenerate public/*-versions.json and stream-versions.yml
 ```
 
-The scheduled live smoke test is the daily `Update Live Data` workflow
-(`.github/workflows/update-content.yml`), which runs `update:image-versions`
-against the live registry every day at 10:00 UTC and files deduplicated issues.
+The live smoke test runs in the release-paced `Update Live Data` workflow
+(`.github/workflows/update-content.yml`) on `dakota-release` repository
+dispatches or manual `workflow_dispatch`. It runs `update:image-versions`
+against the live registry and files deduplicated issues. A registry or
+signature regression may wait until the next Dakota release to be reported.
 `check:image-sboms` is the manual, read-only form of the same verification: it
-writes no file and triggers no deployment, so run it locally before changing
-the registry.
+writes no file and triggers no deployment, so run it locally between releases
+when you need a current check.
 
 ### Rule
 
@@ -472,7 +474,7 @@ during site builds (`npm run build`).
 ## Growth chart (Count Me)
 
 `scripts/update-growth-chart.js` fetches `ublue-os/countme`
-`main/growth_bluefins.svg` daily via `Update Live Data`
+`main/growth_bluefins.svg` on each `Update Live Data` run
 (`.github/workflows/update-content.yml`), validates it with `assertSafeSvg()`
 (rejecting active elements, event handlers, script/HTML URIs, and external
 `href`s while allowing internal `#` glyph references), and recolors it into

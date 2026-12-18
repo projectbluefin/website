@@ -75,10 +75,13 @@ npm run update:image-versions   # Regenerate; exits zero even with unavailable i
 every registered image. It performs no documentation or source-tree fallbacks.
 Missing evidence means the website does not display that product's versions.
 
-The **scheduled** live smoke test is the daily `Update Live Data` workflow, not
-this command: it runs the same verification against the live registry every day
-and files deduplicated issues. `check:image-sboms` is its manual, read-only
-form — it writes nothing and deploys nothing.
+The live smoke test runs in the release-paced `Update Live Data` workflow
+(`.github/workflows/update-content.yml`) on `dakota-release` repository
+dispatches or manual `workflow_dispatch`, not on a timer. It verifies against
+the live registry and files deduplicated issues. A registry or signature
+regression may therefore wait until the next Dakota release to be reported;
+run `check:image-sboms` between releases for a manual, read-only check. It
+writes nothing and deploys nothing.
 
 The modes have different success semantics:
 
