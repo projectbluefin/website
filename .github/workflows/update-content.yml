@@ -3,7 +3,7 @@ name: Update Live Data
 on:
   workflow_dispatch:
   repository_dispatch:
-    types: [dakota-release]
+    types: [dakota-release, server-release]
 
 concurrency:
   group: update-live-data

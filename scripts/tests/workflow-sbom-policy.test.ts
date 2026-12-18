@@ -54,9 +54,10 @@ function getActionSteps(workflow: Workflow): WorkflowStep[] {
 describe('update-content.yml workflow policy', () => {
   const workflow = loadWorkflow()
 
-  it('triggers on dakota-release dispatch without a cron schedule and serializes runs', () => {
+  it('triggers on dakota-release and server-release dispatches without a cron schedule and serializes runs', () => {
     expect(workflow.on?.schedule).toBeUndefined()
     expect(workflow.on?.repository_dispatch?.types).toContain('dakota-release')
+    expect(workflow.on?.repository_dispatch?.types).toContain('server-release')
     expect(workflow.concurrency).toEqual({
       'group': 'update-live-data',
       'cancel-in-progress': false,
