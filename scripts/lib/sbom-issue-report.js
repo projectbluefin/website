@@ -116,7 +116,7 @@ function issueBody(images, audit, options = {}) {
   lines.push(`- **Checked at**: ${audit.checkedAt}`)
   lines.push(`- **Workflow run**: ${options.workflowUrl ?? 'not recorded'}`)
   lines.push(``)
-  lines.push(`This issue was automatically created by the daily SBOM verification workflow.`)
+  lines.push(`This issue was automatically created by Update Live Data's SBOM check.`)
   return lines.join('\n')
 }
 
@@ -135,7 +135,7 @@ export function buildSbomIssuePlan(audit, openIssues, options = {}) {
   const failedImages = audit.images.filter(
     img => ALERTING_STATUSES.has(img.status)
       // A pending record that has not yet published its SBOM is expected, not a
-      // failure: the registry marks it pendingSbom precisely so the daily job
+      // failure: the registry marks it pendingSbom precisely so this run
       // stops nagging until the publisher actually ships an SPDX referrer.
       && !(img.pending && img.errorCode === 'missing-sbom'),
   )

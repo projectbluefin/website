@@ -118,8 +118,9 @@ In show numbering: Track 2 opens with the single Jorge Castro hero plate and its
 curated Flickr CNCF contributor-summit gallery. Do not carry Track 1 hero or
 local people images into later authored Wolves tracks.
 `.github/workflows/update-content.yml`
-("Update Live Data") rebuilds `public/flickr-photos.json` daily from scratch
-from the configured summit albums in `scripts/flickr-curation.json`; KubeCon +
+("Update Live Data") rebuilds `public/flickr-photos.json` from scratch on
+`dakota-release` dispatches or manual workflow dispatches, using the configured
+summit albums in `scripts/flickr-curation.json`; KubeCon +
 CloudNativeCon Japan 2026 is the first/current source album and must remain
 included.
 
