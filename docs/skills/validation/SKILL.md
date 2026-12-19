@@ -76,10 +76,12 @@ every registered image. It performs no documentation or source-tree fallbacks.
 Missing evidence means the website does not display that product's versions.
 
 The live smoke test runs in the release-paced `Update Live Data` workflow
-(`.github/workflows/update-content.yml`) on `dakota-release` repository
-dispatches or manual `workflow_dispatch`, not on a timer. It verifies against
+(`.github/workflows/update-content.yml`) on `dakota-release` or
+`server-release` repository dispatches or manual `workflow_dispatch`, not on a
+timer. It verifies against
 the live registry and files deduplicated issues. A registry or signature
-regression may therefore wait until the next Dakota release to be reported;
+regression may therefore wait until the next Dakota or Server release to be
+reported;
 run `check:image-sboms` between releases for a manual, read-only check. It
 writes nothing and deploys nothing.
 

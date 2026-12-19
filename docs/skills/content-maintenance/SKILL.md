@@ -419,10 +419,12 @@ npm run update:image-versions   # Regenerate public/*-versions.json and stream-v
 ```
 
 The live smoke test runs in the release-paced `Update Live Data` workflow
-(`.github/workflows/update-content.yml`) on `dakota-release` repository
-dispatches or manual `workflow_dispatch`. It runs `update:image-versions`
+(`.github/workflows/update-content.yml`) on `dakota-release` or
+`server-release` repository dispatches or manual `workflow_dispatch`. It runs
+`update:image-versions`
 against the live registry and files deduplicated issues. A registry or
-signature regression may wait until the next Dakota release to be reported.
+signature regression may wait until the next Dakota or Server release to be
+reported.
 `check:image-sboms` is the manual, read-only form of the same verification: it
 writes no file and triggers no deployment, so run it locally between releases
 when you need a current check.
