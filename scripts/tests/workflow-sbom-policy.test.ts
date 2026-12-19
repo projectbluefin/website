@@ -29,8 +29,10 @@ interface WorkflowJob {
 interface Workflow {
   on?: {
     schedule?: { cron?: string }[]
+    repository_dispatch?: { types?: string[] }
     [key: string]: unknown
   }
+  concurrency?: { 'group'?: string, 'cancel-in-progress'?: boolean }
   permissions?: Record<string, string>
   jobs?: Record<string, WorkflowJob>
 }

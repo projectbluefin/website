@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Daily image version verification orchestrator.
+ * Image version verification orchestrator (runs on each Dakota or Server release).
  *
  * Single production command that verifies the full image registry once,
  * projects both Bluefin and Dakota version data, and atomically writes

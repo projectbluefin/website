@@ -222,10 +222,10 @@ round put all of them in round one.
 
 ## Wire every generated feed into the release-paced refresh
 
-The "Update Live Data" workflow (`update-content.yml`) runs on Dakota releases
-or manual dispatches. It refreshed Flickr photos while `update:back-catalogue`
-was wired into nothing, so album metadata sat at whatever a human last ran
-locally. A single regeneration then pulled six track changes and replaced a
+The "Update Live Data" workflow (`update-content.yml`) runs on Dakota or Server
+release dispatches, or manual dispatches. It refreshed Flickr photos while
+`update:back-catalogue` was wired into nothing, so album metadata sat at
+whatever a human last ran locally. A single regeneration then pulled six track changes and replaced a
 `[ Redacted ]` subtitle that had been resolved upstream long before.
 
 The catalogue generator shells out to `yt-dlp`, which is unreliable from CI, so
