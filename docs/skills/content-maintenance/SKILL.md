@@ -32,6 +32,16 @@ prominence, or Wolves runtime engineering.
 Use `import.meta.env.BASE_URL` for public runtime asset paths. Never hand-edit a
 generated file.
 
+### Static redirect entry points
+
+GitHub Pages redirects are standalone `public/<route>/index.html` files. Keep
+`noindex`, meta refresh, a visible no-JavaScript link, and `location.replace()`;
+verify all four from source with:
+
+```bash
+rg -n 'robots.*noindex|http-equiv="refresh"|<a href=|location\.replace' public/<route>/index.html
+```
+
 ### Adding a new locale
 
 Adding a locale is a content change to `src/locales/<tag>.json`, but it has one
