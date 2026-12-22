@@ -11,11 +11,13 @@ const read = (file: string) => JSON.parse(readFileSync(resolve(process.cwd(), fi
 
 describe('renovate sass hold', () => {
   it('holds sass below v2 while vite is 8.x', () => {
-    const pkg = read('package.json') as { devDependencies?: Record<string, string>; dependencies?: Record<string, string> }
+    const pkg = read('package.json') as { devDependencies?: Record<string, string>, dependencies?: Record<string, string> }
     const vite = pkg.devDependencies?.vite ?? pkg.dependencies?.vite ?? ''
-    if (!/^[\^~]?8\./.test(vite)) return
-    const config = read('renovate.json') as { packageRules?: { matchDepNames?: string[]; allowedVersions?: string }[] }
-    const rule = config.packageRules?.find((r) => r.matchDepNames?.includes('sass'))
+    if (!/^[\^~]?8\./.test(vite)) {
+      return
+    }
+    const config = read('renovate.json') as { packageRules?: { matchDepNames?: string[], allowedVersions?: string }[] }
+    const rule = config.packageRules?.find(r => r.matchDepNames?.includes('sass'))
     expect(
       rule?.allowedVersions,
       `vite ${vite} only peers sass ^1.x. Add a renovate.json packageRule with matchDepNames ["sass"] and allowedVersions "<2.0.0".`,
