@@ -484,6 +484,9 @@ during site builds (`npm run build`).
 matched by its `<!-- Weekly Active Devices -->` comment rather than a hardcoded
 `text_N` ID, because matplotlib increments `text_N` as new axis ticks are added.
 
+## Main-site video
+The intro video ID lives in `SectionVideo.vue` (`:src="t('Video.Url')"` plus hardcoded `srcdoc` link/thumbnail), `src/content.ts` (`LangAppendixYTVideo`), and `src/locales/*.json` (`Video.Url`, not `URL`). Keep `?autoplay=1` and thumbnail ID aligned. Verify: `rg -n "youtube\.com/embed|img\.youtube\.com/vi" src/components/sections/SectionVideo.vue src/content.ts src/locales/`.
+
 ## Sources
 
 - ORAS referrer discovery and JSON output: `/oras-project/oras`
