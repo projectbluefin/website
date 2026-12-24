@@ -79,6 +79,14 @@ stay in the source form even in a complete translation: author attributions
 card product names such as `TryBluefin.Wolves.Cards.Dakota`. Translate the copy
 around them (`ComingSoonBadge`, `ServerDescription`), not the names.
 
+Renaming a key in `en-US.json` also means updating keys that never appear inside
+a `t('...')` call: string props such as `tag="Users.Tag"` on `SceneContent` and
+`SceneQuote`, the link names in `Navigation.vue`, and `LangUsersListItems` in
+`src/content.ts`. `src/tests/locale-keys-props.test.ts` fails on any of these
+that `en-US.json` does not define. It finds the props from each component's own
+`t(props.x)` calls, so keep that form in a new shared component. A new list of
+keys needs its own case in that test.
+
 ## Locale HTML rendering
 
 Locale strings may contain markdown and a small set of raw HTML tags (`<br>`,
