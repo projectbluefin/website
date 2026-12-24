@@ -79,6 +79,10 @@ stay in the source form even in a complete translation: author attributions
 card product names such as `TryBluefin.Wolves.Cards.Dakota`. Translate the copy
 around them (`ComingSoonBadge`, `ServerDescription`), not the names.
 
+Some keys never appear in a `t('...')` call: `SceneContent`/`SceneQuote` props,
+`Navigation.vue` link names, `LangUsersListItems`. Rename those uses too;
+`src/tests/locale-keys-props.test.ts` checks them. A new key list needs a case there.
+
 ## Locale HTML rendering
 
 Locale strings may contain markdown and a small set of raw HTML tags (`<br>`,
