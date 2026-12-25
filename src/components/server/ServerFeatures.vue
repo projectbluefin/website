@@ -133,7 +133,7 @@ const clients: ClientCard[] = [
   },
   {
     name: 'linux-mcp-server',
-    href: 'https://github.com/ublue-os/linux-mcp-server',
+    href: 'https://github.com/rhel-lightspeed/linux-mcp-server',
     logo: 'rhel-lightspeed.svg',
     desc: 'MCP server for Linux system diagnostics — OS, processes, services, logs, network',
     org: 'ublue',
@@ -224,7 +224,7 @@ const clients: ClientCard[] = [
           alt="Red Hat"
           class="lightspeed-logo"
         >
-        <span class="lightspeed-text">Thanks to the <a href="https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux/lightspeed" target="_blank" rel="noopener noreferrer">RHEL Lightspeed</a> team!</span>
+        <span class="lightspeed-text">Thanks to the <a href="https://www.redhat.com/en/lightspeed" target="_blank" rel="noopener noreferrer">RHEL Lightspeed</a> team!</span>
       </div>
 
       <div class="brand-grid brand-grid-lower">

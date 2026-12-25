@@ -34,7 +34,7 @@ const error = ref<string | null>(null)
 const mockPosts: BlogPost[] = [
   {
     title: 'Introducing Project Bluefin',
-    link: 'https://docs.projectbluefin.io/blog/introducing-project-bluefin',
+    link: 'https://docs.projectbluefin.io/introduction/',
     description:
       'Welcome to Project Bluefin, the next generation Linux workstation designed for reliability, performance, and sustainability.',
     pubDate: '2024-01-15T10:00:00Z',
@@ -42,7 +42,7 @@ const mockPosts: BlogPost[] = [
   },
   {
     title: 'Developer Mode: Cloud-Native Workflows',
-    link: 'https://docs.projectbluefin.io/blog/developer-mode',
+    link: 'https://docs.projectbluefin.io/bluefin-dx/',
     description:
       'Learn about Bluefin\'s developer mode and how it transforms your device into a powerful workstation with container-focused workflows.',
     pubDate: '2024-01-20T14:30:00Z',
@@ -50,7 +50,7 @@ const mockPosts: BlogPost[] = [
   },
   {
     title: 'Understanding Image-Based Updates',
-    link: 'https://docs.projectbluefin.io/blog/image-based-updates',
+    link: 'https://docs.projectbluefin.io/administration/',
     description:
       'Discover how Bluefin\'s automatic image-based updates provide near-zero maintenance while ensuring system stability.',
     pubDate: '2024-01-25T09:15:00Z',
