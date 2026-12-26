@@ -18,10 +18,22 @@ const projectRoot = path.resolve(__dirname, '..')
 const SERVER_REPO = 'projectbluefin/server'
 const DEFAULT_FDSDK = '26.08'
 
+// Server boots its own LTS kernel by default and also ships the freedesktop-sdk
+// kernel as the opt-in mainline one. Releases from before the LTS kernel list
+// only the freedesktop-sdk entry.
+const LTS_KERNEL_ID = 'SPDXRef-bluefin-server-kernel-linux-lts-0'
+const FDSDK_KERNEL_ID = 'SPDXRef-freedesktop-sdk-components-linux-0'
+
+const NVIDIA_ID = /^SPDXRef-bluefin-server-nvidia-nvidia-open-(\d+)-0$/
+const nvidiaBranch = pkg => Number(NVIDIA_ID.exec(pkg.SPDXID)[1])
+
+// [field, predicate, compare]: when several packages match, the optional
+// compare function sorts the one to show first.
 const REQUIRED_SELECTORS = [
   [
     'kernel',
-    pkg => pkg.SPDXID === 'SPDXRef-freedesktop-sdk-components-linux-0'
+    pkg => pkg.SPDXID === LTS_KERNEL_ID || pkg.SPDXID === FDSDK_KERNEL_ID,
+    (a, b) => Number(b.SPDXID === LTS_KERNEL_ID) - Number(a.SPDXID === LTS_KERNEL_ID)
   ],
   [
     'systemd',
@@ -49,7 +61,8 @@ const REQUIRED_SELECTORS = [
   ],
   [
     'nvidia',
-    pkg => /^SPDXRef-bluefin-server-nvidia-nvidia-open-\d+-0$/.test(pkg.SPDXID ?? '')
+    pkg => NVIDIA_ID.test(pkg.SPDXID ?? ''),
+    (a, b) => nvidiaBranch(b) - nvidiaBranch(a)
   ],
 ]
 
@@ -64,8 +77,8 @@ export function extractServerVersionsFromSpdx(spdx, { fallbackFdsdk = DEFAULT_FD
   const packages = spdx?.packages ?? []
   const result = {}
 
-  for (const [field, predicate] of REQUIRED_SELECTORS) {
-    const match = packages.find(predicate)
+  for (const [field, predicate, compare = () => 0] of REQUIRED_SELECTORS) {
+    const [match] = packages.filter(predicate).sort(compare)
     const normalized = normalizeVersion(match?.versionInfo ?? match?.version)
     if (!normalized) {
       throw new Error(`Missing or unreadable Bluefin Server SPDX package for "${field}"`)
