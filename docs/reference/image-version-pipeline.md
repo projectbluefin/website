@@ -65,11 +65,14 @@ when unavailable. Never substitute Flatcar or another product's data.
 ```bash
 tag=$(gh release view -R projectbluefin/server --json tagName -q .tagName)
 gh release download "$tag" -R projectbluefin/server -p "bluefin-server_${tag#v}.spdx.json" -D /var/tmp/website-agent --clobber
-jq -r '.packages[] | select(.SPDXID|test("components-linux-0|systemd-base-0|ignition-ignition-0|k0s-bin-0|kubeadm-bin-1|kubeadm-bin-4|openzfs-0|nvidia-open-595-0")) | "\(.SPDXID)\t\(.versionInfo)"' "/var/tmp/website-agent/bluefin-server_${tag#v}.spdx.json"
+jq -r '.packages[] | select(.SPDXID|test("kernel-linux-lts-0|components-linux-0|systemd-base-0|ignition-ignition-0|k0s-bin-0|kubeadm-bin-1|kubeadm-bin-4|openzfs-0|nvidia-open-[0-9]+-0")) | "\(.SPDXID)\t\(.versionInfo)"' "/var/tmp/website-agent/bluefin-server_${tag#v}.spdx.json"
 ```
 
 Name-only `linux` lookup in the Server SPDX is ambiguous: bootstrap headers
-also carry a `linux` package. Use the `components-linux-0` SPDXID.
+also carry a `linux` package. Use the `kernel-linux-lts-0` SPDXID, the kernel
+Server boots by default. `components-linux-0` is the opt-in mainline kernel; use
+it only for older releases that have no LTS entry. When several `nvidia-open-*`
+branches are listed, use the highest.
 
 ## Commands
 
