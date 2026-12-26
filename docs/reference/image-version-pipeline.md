@@ -59,8 +59,17 @@ which downloads the latest `projectbluefin/server` release SPDX asset, verifies
 its SLSA provenance via `gh attestation verify`, and writes `public/server-versions.json`
 (persisted alongside `public/dakota-versions.json` in the `website-live-data-*`
 Actions cache). `SectionPicker.vue` and `ServerVersion.vue` read `public/server-versions.json`
-at runtime via `getServerVersions()` and fall back to `src/data/server-versions.ts`
-when unavailable. Never substitute Flatcar or another product's data.
+at runtime via `getServerVersions()` and fall back to `SERVER_VERSIONS` in
+`src/data/server-versions.ts` when that file is unavailable or its `status` is
+not `verified`. `src/components/server/ServerVersion.vue` also hardcodes the
+fallback release number in `FALLBACK_RELEASE` (the release tag without its
+leading `v`, i.e., `${tag#v}`) and displays it whenever live data is not
+`verified` or lacks a `release` value. When refreshing the fallback versions,
+update both `SERVER_VERSIONS` in `src/data/server-versions.ts` and
+`FALLBACK_RELEASE` in `src/components/server/ServerVersion.vue` (following
+`docs/skills/design-gate/SKILL.md` for the component edit) so the Server page
+does not show new component versions under an older release number. Never
+substitute Flatcar or another product's data.
 
 ```bash
 tag=$(gh release view -R projectbluefin/server --json tagName -q .tagName)
