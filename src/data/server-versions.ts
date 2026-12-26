@@ -1,6 +1,7 @@
-// Bluefin Server has no version updater. Values come from the attested SPDX
-// asset on the latest projectbluefin/server release (v26.12.3412); see
-// docs/reference/image-version-pipeline.md for the refresh recipe.
+// Both Server cards use these fallback values when public/server-versions.json
+// is unavailable or its status is not "verified". The values come from the
+// attested projectbluefin/server v26.12.3412 SPDX asset.
+// See docs/reference/image-version-pipeline.md for the refresh recipe.
 export const SERVER_VERSIONS = {
   fdsdk: '26.08',
   kernel: '7.2.11',
