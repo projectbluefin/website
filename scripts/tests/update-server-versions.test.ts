@@ -53,6 +53,24 @@ describe('extractServerVersionsFromSpdx', () => {
     expect(versions.fdsdk).toBe('26.08.3')
   })
 
+  it.each([
+    ['listed first', false],
+    ['listed last', true],
+  ])('shows the default LTS kernel and newest NVIDIA branch when %s', (_position, last) => {
+    const preferred = [
+      { SPDXID: 'SPDXRef-bluefin-server-kernel-linux-lts-0', versionInfo: '7.3.11' },
+      { SPDXID: 'SPDXRef-bluefin-server-nvidia-nvidia-open-620-0', versionInfo: '620.10.01' },
+    ]
+    const { packages } = makeSpdx()
+
+    const versions = extractServerVersionsFromSpdx({
+      packages: last ? [...packages, ...preferred] : [...preferred, ...packages],
+    })
+
+    expect(versions.kernel).toBe('7.3.11')
+    expect(versions.nvidia).toBe('620.10.01')
+  })
+
   it('throws when a required SPDX package is missing', () => {
     const spdx = makeSpdx([], ['SPDXRef-freedesktop-sdk-components-linux-0'])
 
