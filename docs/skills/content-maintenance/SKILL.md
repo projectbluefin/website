@@ -119,7 +119,7 @@ The main-site download cards are owned by
 renders two cards side-by-side: **Bluefin** (`TryBluefin.Wolves.Cards.Bluefin`,
 linking to `https://docs.projectbluefin.io/downloads/`
 with `DakotaDescription` and `dakota-versions.json` rows) and **Bluefin Server** (`TryBluefin.Wolves.Cards.Server`, linking to `/server/`
-with `ServerDescription` and `SERVER_VERSIONS` rows). Both carry the
+with `ServerDescription` and version rows from `getServerVersions()`). Both carry the
 `BetaRibbon` corner ribbon. Below both cards, `.older-bluefin-note` renders
 `TryBluefin.OlderNote` via `renderMarkdownInline`, linking to
 `https://docs.projectbluefin.io/downloads/`. `SectionPicker.vue` sorts version
@@ -131,6 +131,13 @@ junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
 Each card column includes a `.download-btn` below the card: both Bluefin
 (`Download ISO`) and Bluefin Server (`TryBluefin.DownloadButton`) link to
 `https://docs.projectbluefin.io/downloads/`.
+
+The Update Live Data workflow runs `npm run update:server-versions` to generate
+`public/server-versions.json`. The front-page card and the Releases & Components
+box on `/server/` use `SERVER_VERSIONS` from `src/data/server-versions.ts` when
+that file is unavailable or its status is not `verified`. Follow the
+[image version pipeline](../../reference/image-version-pipeline.md) to refresh
+the fallback values.
 
 Legacy keys (`Classic`, `Lts`, `Utah`, `Dakota`) remain in
 `src/locales/en-US.json` so existing locale files do not fail the orphan-key
@@ -302,6 +309,14 @@ npx vitest run src/tests/locale-completeness.test.ts
 - [ ] Existing keys and placeholders remain intact.
 - [ ] Unlisted status is unchanged.
 - [ ] Relevant checks pass.
+
+Trace the Server updater and fallback:
+
+```bash
+git grep -nE 'update:server-versions|server-versions.json|SERVER_VERSIONS|status === .verified.' -- \
+  package.json .github/workflows/update-content.yml scripts/update-server-versions.js \
+  src/composables.ts src/components/sections/SectionPicker.vue src/components/server/ServerVersion.vue
+```
 
 Re-derive the exact-match locale selection (no language-subtag fallback):
 
