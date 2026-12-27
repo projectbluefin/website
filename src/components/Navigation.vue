@@ -11,6 +11,7 @@ import { useEventListener } from '@vueuse/core'
 
 import { inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { scrollToSection } from '../utils/scrollToSection'
 
 interface Link {
   name: string
@@ -18,9 +19,7 @@ interface Link {
 }
 
 function scrollTo(id: string) {
-  const el = document.querySelector(id)
-
-  el?.scrollIntoView({ behavior: 'smooth' })
+  scrollToSection(id)
 }
 
 const links: Record<string, Link> = {

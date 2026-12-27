@@ -35,18 +35,49 @@ describe('sceneLanding.vue', () => {
     wrapper.unmount()
   })
 
-  it('smooth-scrolls to the picker instead of following the link', () => {
-    const picker = document.createElement('div')
+  it('smooth-scrolls to the picker, moves keyboard focus there, and does not follow the link', () => {
+    const picker = document.createElement('section')
     picker.id = 'scene-picker'
     document.body.appendChild(picker)
+    const focusSpy = vi.spyOn(picker, 'focus')
 
     const wrapper = mountLanding()
+    const tryLink = wrapper.get('.btn-wrap a').element as HTMLAnchorElement
+    tryLink.focus()
     const click = new MouseEvent('click', { bubbles: true, cancelable: true })
-    wrapper.get('.btn-wrap a').element.dispatchEvent(click)
+    tryLink.dispatchEvent(click)
 
     expect(click.defaultPrevented).toBe(true)
     expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts).toEqual([picker])
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(picker.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(picker)
+
+    picker.blur()
+    expect(picker.hasAttribute('tabindex')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('smooth-scrolls to the users section and moves keyboard focus there when Discover is clicked', async () => {
+    const users = document.createElement('section')
+    users.id = 'scene-users'
+    document.body.appendChild(users)
+    const focusSpy = vi.spyOn(users, 'focus')
+
+    const wrapper = mountLanding()
+    const discoverButton = wrapper.get('.btn-wrap button')
+    ;(discoverButton.element as HTMLButtonElement).focus()
+    await discoverButton.trigger('click')
+
+    expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts).toEqual([users])
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(users.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(users)
+
+    users.blur()
+    expect(users.hasAttribute('tabindex')).toBe(false)
     wrapper.unmount()
   })
 })
