@@ -64,6 +64,23 @@ describe('navigation.vue', () => {
     wrapper.unmount()
   })
 
+  it('announces the translated text of each link, not its locale key', async () => {
+    const wrapper = mountNavigation()
+
+    for (const locale of ['en-US', 'de-DE']) {
+      setLocale(locale)
+      await nextTick()
+
+      for (const link of wrapper.findAll('nav ul li a')) {
+        // An aria-label replaces the visible text as the accessible name.
+        const accessibleName = link.attributes('aria-label') ?? link.text()
+        expect(accessibleName).not.toContain('Navbar.')
+        expect(accessibleName).toContain(link.text())
+      }
+    }
+    wrapper.unmount()
+  })
+
   it('marks the injected visible section as active', async () => {
     const wrapper = mountNavigation()
 
