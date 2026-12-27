@@ -75,7 +75,7 @@ const { t } = useI18n<MessageSchema>({
               {{ t("Landing.DiscoverButton") }}
             </button>
 
-            <a class="btn black filled text-nowrap" @click="scrollToPicker">
+            <a href="#scene-picker" class="btn black filled text-nowrap" @click.prevent="scrollToPicker">
               {{ t("Landing.TryOutButton") }}
             </a>
 

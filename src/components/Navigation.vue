@@ -87,7 +87,6 @@ watch(
           <a
             :href="key"
             :class="{ active: key === visibleSection }"
-            :aria-label="`Section ${link.name}`"
             @click.prevent="scrollTo(key)"
           >
             <component :is="link.icon" v-if="link.icon" />

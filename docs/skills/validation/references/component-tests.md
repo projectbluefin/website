@@ -59,6 +59,14 @@ post-mount switch; components calling `t()` in `<script setup>` to build plain
 arrays (e.g. `TopNavbar`'s link lists) capture the locale at mount, so call
 `setLocale()` **before** `mount()`.
 
+### Accessible names
+
+`text()` ignores `aria-label`, which replaces the visible text for screen
+readers and voice control. A text assertion therefore stays green while a
+control is announced by its raw locale key. Where a control has both, assert
+`attributes('aria-label') ?? text()`; prefer no `aria-label` when the visible
+text is already translated.
+
 ### Scroll geometry in happy-dom
 
 Scroll handlers read `window.scrollY`, `window.innerHeight`, and
