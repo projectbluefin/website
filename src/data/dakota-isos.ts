@@ -4,7 +4,10 @@ export interface DakotaIso {
 }
 
 /**
- * Dakota live ISO downloads, served from https://projectbluefin.dev/<filename>.
+ * Dakota installer downloads, served from https://projectbluefin.dev/<filename>.
+ *
+ * The stable name is refreshed in place on each release. Do not link a named
+ * Alpha here: those files are retired and return 404.
  *
  * Kept in the bundle rather than in public/dakota-versions.json: that file is
  * regenerated on each release and reaches deploys through the live-data
@@ -13,5 +16,5 @@ export interface DakotaIso {
  * refresh.
  */
 export const DAKOTA_ISOS: readonly DakotaIso[] = [
-  { label: 'Download ISO', filename: 'dakota-live-alpha6.iso' },
+  { label: 'Download ISO', filename: 'bluefin-stable-x86_64.iso' },
 ]

@@ -49,8 +49,8 @@ package names map to which website fields.
 `public/dakota-versions.json` keeps `packages.baseline` as static hardware
 metadata, preserved by `update:image-versions`. ISO downloads are not in that
 file: deploys restore it from the live-data cache, which would ship a stale
-filename. When a new Dakota Alpha ISO is released, update `DAKOTA_ISOS` in
-`src/data/dakota-isos.ts` to point to the new ISO filename. If gaming-image evidence is unavailable, do not
+filename. `DAKOTA_ISOS` in `src/data/dakota-isos.ts` links the stable installer,
+whose filename does not change between releases. If gaming-image evidence is unavailable, do not
 infer OGC Kernel from the NVIDIA driver or a source tree.
 
 Bluefin Server versions are refreshed automatically by `npm run update:server-versions`
