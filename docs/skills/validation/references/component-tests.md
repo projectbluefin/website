@@ -67,6 +67,15 @@ control is announced by its raw locale key. Where a control has both, assert
 `attributes('aria-label') ?? text()`; prefer no `aria-label` when the visible
 text is already translated.
 
+### Programmatic focus in happy-dom
+
+happy-dom sets `document.activeElement` when `.focus()` is called on a
+non-focusable element such as `<section>` even without `tabindex="-1"`,
+whereas browsers ignore `.focus()` unless the element is focusable. When
+testing focus handoff to a section (for example in `scrollToSection`), assert
+both that `tabindex="-1"` is present before `.focus({ preventScroll: true })`
+runs and that any temporary `tabindex` is removed on `blur`.
+
 ### Scroll geometry in happy-dom
 
 Scroll handlers read `window.scrollY`, `window.innerHeight`, and

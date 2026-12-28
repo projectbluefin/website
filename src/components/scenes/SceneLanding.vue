@@ -5,16 +5,15 @@ import { useI18n } from 'vue-i18n'
 import Holidaysaurus from '../../assets/img/Holidaysaurus.webp'
 import { LangLandingBluefinImageURLs } from '../../content'
 import { i18n } from '../../locales/schema'
+import { scrollToSection } from '../../utils/scrollToSection'
 import SceneVisibilityChecker from '../common/SceneVisibilityChecker.vue'
 
 function scrollToUsers() {
-  document.querySelector('#scene-users')?.scrollIntoView({ behavior: 'smooth' })
+  scrollToSection('#scene-users')
 }
 
 function scrollToPicker() {
-  document
-    .querySelector('#scene-picker')
-    ?.scrollIntoView({ behavior: 'smooth' })
+  scrollToSection('#scene-picker')
 }
 
 function getRandomBluefinImage() {

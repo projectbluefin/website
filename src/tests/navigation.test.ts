@@ -95,15 +95,24 @@ describe('navigation.vue', () => {
     wrapper.unmount()
   })
 
-  it('scrolls to the target section when a link is clicked', async () => {
-    const target = document.createElement('div')
+  it('scrolls to the target section and moves keyboard focus there when a link is clicked', async () => {
+    const target = document.createElement('section')
     target.id = 'scene-users'
     document.body.appendChild(target)
+    const focusSpy = vi.spyOn(target, 'focus')
 
     const wrapper = mountNavigation()
-    await wrapper.get('a[href="#scene-users"]').trigger('click')
+    const link = wrapper.get('a[href="#scene-users"]')
+    ;(link.element as HTMLAnchorElement).focus()
+    await link.trigger('click')
 
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(target.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(target)
+
+    target.blur()
+    expect(target.hasAttribute('tabindex')).toBe(false)
     wrapper.unmount()
   })
 
