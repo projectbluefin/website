@@ -28,6 +28,7 @@ const PACKAGE_LABELS: Record<string, string> = {
 }
 
 const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
+const SERVER_LATEST_RELEASE_URL = 'https://github.com/projectbluefin/server/releases/latest'
 
 async function loadVersions() {
   await Promise.allSettled([
@@ -98,7 +99,7 @@ const downloads = computed(() => [
     title: t('TryBluefin.Wolves.Cards.Server'),
     description: t('TryBluefin.Wolves.Cards.ServerDescription'),
     href: '/server/',
-    releaseHref: DOWNLOADS_PAGE_URL,
+    releaseHref: SERVER_LATEST_RELEASE_URL,
     downloadLabel: t('TryBluefin.DownloadButton'),
     image: 'characters/alamosaurus.webp',
     // Compensate for transparent padding in alamosaurus.webp (3300x3000, visible height 1913).
