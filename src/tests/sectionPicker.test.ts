@@ -30,6 +30,7 @@ async function mountPicker(options: MountOptions = {}) {
             pipewire: '1.6.1',
             flatpak: '1.16.6',
             bootc: '1.15.2',
+            tailscale: '1.106.6',
             nvidia: '595.71.05'
           }
         })
@@ -173,15 +174,19 @@ describe('sectionPicker.vue', () => {
     ])
   })
 
-  it('renders Bluefin (Dakota) version rows sorted alphabetically and picks up SBOM freedesktop-sdk', async () => {
+  it('renders Bluefin (Dakota) version rows in docs package-strip order', async () => {
     const wrapper = await mountPicker({
       dakotaPackages: {
         'freedesktop-sdk': '26.08.6',
         'kernel': '7.3.7',
         'gnome': '51.1',
         'mesa': '26.2.5',
+        'podman': '6.2.1',
         'systemd': '262.1',
+        'pipewire': '1.6.11',
+        'flatpak': '1.18.6',
         'bootc': '1.17.5',
+        'tailscale': '1.106.6',
         'nvidia': '615.78.08'
       }
     })
@@ -189,13 +194,16 @@ describe('sectionPicker.vue', () => {
     const bluefin = wrapper.get(`a.card-box[href="${DOWNLOADS_PAGE_URL}"]`)
 
     expect(versionRows(bluefin)).toEqual([
-      ['Base OS', 'FSDK 26.08.6'],
-      ['bootc', '1.17.5'],
-      ['GNOME', '51.1'],
       ['Kernel', '7.3.7'],
+      ['GNOME', '51.1'],
       ['Mesa', '26.2.5'],
+      ['Podman', '6.2.1'],
       ['NVIDIA', '615.78.08'],
-      ['systemd', '262.1']
+      ['bootc', '1.17.5'],
+      ['systemd', '262.1'],
+      ['PipeWire', '1.6.11'],
+      ['Flatpak', '1.18.6'],
+      ['Tailscale', '1.106.6']
     ])
   })
 
@@ -211,17 +219,14 @@ describe('sectionPicker.vue', () => {
   it('does not display packages absent from the image SBOM or unverified sources', async () => {
     const wrapper = await mountPicker()
     await flushPromises()
-    const labels = wrapper.findAll('.version-label').map(label => label.text())
+    const bluefin = wrapper.get(`a.card-box[href="${DOWNLOADS_PAGE_URL}"]`)
+    const labels = bluefin.findAll('.version-label').map(label => label.text())
 
     for (const absent of [
       'Freedesktop SDK',
       'Homebrew',
-      'Podman',
-      'podman',
-      'Flatpak',
-      'flatpak',
-      'PipeWire',
-      'OGC Kernel'
+      'OGC Kernel',
+      'Base OS'
     ]) {
       expect(labels).not.toContain(absent)
     }

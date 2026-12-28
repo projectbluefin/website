@@ -226,6 +226,9 @@ export const IMAGE_SBOM_REGISTRY = Object.freeze([
       // gnome-build-meta's core-deps/flatpak.bst.
       flatpak: { name: 'flatpak', element: 'gnome-build-meta.bst:core-deps/flatpak.bst', required: false },
       bootc: { name: 'bootc', required: false },
+      // Listed in the docs release package strip. `tailscale` also appears as
+      // tailscale-setup.bst (a container digest), so pin the versioned element.
+      tailscale: { name: 'tailscale', element: 'bluefin/tailscale.bst', required: false },
     },
   }),
   freezeRecord({
