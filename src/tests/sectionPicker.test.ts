@@ -70,6 +70,7 @@ function versionRows(card: ReturnType<ReturnType<typeof mount>['get']>) {
 }
 
 const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
+const SERVER_LATEST_RELEASE_URL = 'https://github.com/projectbluefin/server/releases/latest'
 
 describe('sectionPicker.vue', () => {
   afterEach(() => {
@@ -122,7 +123,7 @@ describe('sectionPicker.vue', () => {
 
     const serverBtn = columns[1].get('a.download-btn')
     expect(serverBtn.text()).toBe('Download Latest Release')
-    expect(serverBtn.attributes('href')).toBe(DOWNLOADS_PAGE_URL)
+    expect(serverBtn.attributes('href')).toBe(SERVER_LATEST_RELEASE_URL)
     expect(serverBtn.attributes('target')).toBeUndefined()
     expect(serverBtn.attributes('rel')).toBeUndefined()
   })
