@@ -83,6 +83,10 @@ describe('dakotaVersionCard.vue', () => {
     expect(entries[0].get('.entry-filename').text()).toBe(first.filename)
   })
 
+  it('links the stable installer, not a retired Alpha file', () => {
+    expect(DAKOTA_ISOS.map(iso => iso.filename)).toEqual(['bluefin-stable-x86_64.iso'])
+  })
+
   it('ignores a stale isos field left in cached dakota-versions.json', async () => {
     getDakotaVersionsMock.mockResolvedValue({
       ...FULL_VERSIONS,

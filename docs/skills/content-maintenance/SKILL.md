@@ -139,6 +139,12 @@ that file is unavailable or its status is not `verified`. Follow the
 [image version pipeline](../../reference/image-version-pipeline.md) to refresh
 the fallback values.
 
+On `/dakota/`, `DakotaVersionCard.vue` builds its Download ISO and Verify links
+from `DAKOTA_ISOS` in `src/data/dakota-isos.ts` (under `https://projectbluefin.dev/`),
+not from `public/dakota-versions.json`. Keep `DAKOTA_ISOS` pointed at the stable
+installer (`bluefin-stable-x86_64.iso`), which is refreshed in place on each
+release — versioned Alpha filenames are retired and return 404.
+
 Legacy keys (`Classic`, `Lts`, `Utah`, `Dakota`) remain in
 `src/locales/en-US.json` so existing locale files do not fail the orphan-key
 check in `src/tests/locale-completeness.test.ts`. Adding another card changes
@@ -316,6 +322,12 @@ Trace the Server updater and fallback:
 git grep -nE 'update:server-versions|server-versions.json|SERVER_VERSIONS|status === .verified.' -- \
   package.json .github/workflows/update-content.yml scripts/update-server-versions.js \
   src/composables.ts src/components/sections/SectionPicker.vue src/components/server/ServerVersion.vue
+```
+
+Re-derive the `/dakota/` installer source:
+
+```bash
+git grep -nE 'DAKOTA_ISOS|projectbluefin\.dev' -- src/data/dakota-isos.ts src/components/dakota/DakotaVersionCard.vue
 ```
 
 Re-derive the exact-match locale selection (no language-subtag fallback):
