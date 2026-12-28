@@ -31,6 +31,7 @@ const PACKAGE_LABELS: Record<string, string> = {
 // (freedesktop-sdk-26.08*) until buildstream-sbom emits freedesktop-sdk in the SPDX.
 const DAKOTA_FSDK = '26.08'
 const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
+const SERVER_LATEST_RELEASE_URL = 'https://github.com/projectbluefin/server/releases/latest'
 
 // Kernel/init first, then graphics, then desktop. Every key here must be
 // resolvable from the image SBOM — see scripts/lib/image-sbom-registry.js.
@@ -116,7 +117,7 @@ const downloads = computed(() => [
     title: t('TryBluefin.Wolves.Cards.Server'),
     description: t('TryBluefin.Wolves.Cards.ServerDescription'),
     href: '/server/',
-    releaseHref: DOWNLOADS_PAGE_URL,
+    releaseHref: SERVER_LATEST_RELEASE_URL,
     downloadLabel: t('TryBluefin.DownloadButton'),
     image: 'characters/alamosaurus.webp',
     // Compensate for transparent padding in alamosaurus.webp (3300x3000, visible height 1913).

@@ -128,9 +128,10 @@ rows alphabetically (case-insensitive) across both cards and uses
 to equalize visible artwork height. The Bluefin card displays `Base OS: FSDK 26.08`
 (hand-maintained from `projectbluefin/dakota`'s `elements/freedesktop-sdk.bst`
 junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
-Each card column includes a `.download-btn` below the card: both Bluefin
-(`Download ISO`) and Bluefin Server (`TryBluefin.DownloadButton`) link to
-`https://docs.projectbluefin.io/downloads/`.
+Each card column includes a `.download-btn` below the card: Bluefin
+(`Download ISO`) links to `https://docs.projectbluefin.io/downloads/` and
+Bluefin Server (`TryBluefin.DownloadButton`) links to
+`https://github.com/projectbluefin/server/releases/latest`.
 
 The Update Live Data workflow runs `npm run update:server-versions` to generate
 `public/server-versions.json`. The front-page card and the Releases & Components
