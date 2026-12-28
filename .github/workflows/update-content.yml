@@ -119,7 +119,12 @@ jobs:
           key: website-live-data-${{ github.run_id }}
 
       - name: Trigger deployment
-        run: gh workflow run deploy.yml
+        id: deploy
+        run: |
+          set -euo pipefail
+          run_id=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml/dispatches" \
+            -f ref=main -F return_run_details=true --jq .workflow_run_id)
+          echo "run_id=${run_id}" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -147,6 +152,24 @@ jobs:
             echo "Run 'npm run update:back-catalogue' locally with yt-dlp installed."
             exit 1
           fi
+
+      # A run dispatched with GITHUB_TOKEN does not trigger ci-alert.yml, so
+      # the deployment result has to be checked here.
+      - name: Check the dispatched deployment
+        if: ${{ !cancelled() && steps.deploy.outcome == 'success' }}
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ steps.deploy.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "no deploy run id returned"; exit 1; }
+          until [[ "$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json status --jq .status)" == completed ]]; do
+            sleep 20
+          done
+          result=$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)
+          # cancelled means a newer deploy replaced this one (shared "pages" concurrency group)
+          [[ "$result" == success || "$result" == cancelled ]] || { echo "deploy run ${RUN_ID}: ${result}"; exit 1; }
 
       - name: Create issue on failure
         if: failure()
