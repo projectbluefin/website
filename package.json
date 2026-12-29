@@ -29,8 +29,8 @@
     "check:image-sboms": "node scripts/update-image-versions.js --check-only"
   },
   "dependencies": {
-    "@fontsource/michroma": "^5.2.8",
-    "@fontsource/share-tech-mono": "^5.2.7",
+    "@fontsource/michroma": "^6.0.0",
+    "@fontsource/share-tech-mono": "^6.0.0",
     "@iconify-prerendered/vue-mdi": "^0.28.1737398331",
     "@iframe-resizer/child": "5.5.9",
     "@iframe-resizer/parent": "5.5.9",
