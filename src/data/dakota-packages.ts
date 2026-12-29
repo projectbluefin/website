@@ -2,16 +2,16 @@
 // - DAKOTA_MAJOR_ORDER: documentation ImageProductSection major cards
 // - DAKOTA_DOCS_ORDER: documentation OsReleaseCard header chip order
 export const DAKOTA_PACKAGE_LABELS: Record<string, string> = {
-  'kernel': 'Kernel',
-  'gnome': 'GNOME',
-  'mesa': 'Mesa',
-  'podman': 'Podman',
-  'nvidia': 'NVIDIA',
-  'bootc': 'bootc',
-  'systemd': 'systemd',
-  'pipewire': 'PipeWire',
-  'flatpak': 'Flatpak',
-  'tailscale': 'Tailscale',
+  kernel: 'Kernel',
+  gnome: 'GNOME',
+  mesa: 'Mesa',
+  podman: 'Podman',
+  nvidia: 'NVIDIA',
+  bootc: 'bootc',
+  systemd: 'systemd',
+  pipewire: 'PipeWire',
+  flatpak: 'Flatpak',
+  tailscale: 'Tailscale',
 }
 
 export const DAKOTA_MAJOR_ORDER = [

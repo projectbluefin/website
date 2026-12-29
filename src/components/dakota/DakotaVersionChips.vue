@@ -10,7 +10,7 @@ const props = defineProps<{
 
 const LABELS: Record<string, string> = {
   ...DAKOTA_PACKAGE_LABELS,
-  'baseline': 'x86-64',
+  baseline: 'x86-64',
 }
 
 const FEATURE_KEYS = new Set(['baseline'])

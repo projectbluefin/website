@@ -122,12 +122,13 @@ with `DakotaDescription` and `dakota-versions.json` rows) and **Bluefin Server**
 with `ServerDescription` and version rows from `getServerVersions()`). Both carry the
 `BetaRibbon` corner ribbon. Below both cards, `.older-bluefin-note` renders
 `TryBluefin.OlderNote` via `renderMarkdownInline`, linking to
-`https://docs.projectbluefin.io/downloads/`. `SectionPicker.vue` sorts version
-rows alphabetically (case-insensitive) across both cards and uses
+`https://docs.projectbluefin.io/downloads/`. `SectionPicker.vue` lists Bluefin rows
+in `DAKOTA_DOCS_ORDER` (`src/data/dakota-packages.ts`), sorts Bluefin Server rows
+alphabetically (case-insensitive), and uses
 `ProductVersionCard`'s `imageScale` prop (`3000 / 1913` for `alamosaurus.webp`)
-to equalize visible artwork height. The Bluefin card displays `Base OS: FSDK 26.08`
-(hand-maintained from `projectbluefin/dakota`'s `elements/freedesktop-sdk.bst`
-junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
+to equalize visible artwork height. The Bluefin card shows the
+packages present in `dakota-versions.json` (including `PipeWire`); the
+Bluefin Server card shows `Base OS: FSDK` from `server-versions.json`.
 Each card column includes a `.download-btn` below the card: Bluefin
 (`Download ISO`) links to `https://docs.projectbluefin.io/downloads/` and
 Bluefin Server (`TryBluefin.DownloadButton`) links to

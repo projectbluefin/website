@@ -91,7 +91,7 @@ onMounted(async () => {
     <div class="download-section">
       <DakotaVersionChips
         class="secondary-chips"
-        :keys="DAKOTA_CHIP_ORDER"
+        :keys="[...DAKOTA_CHIP_ORDER, 'baseline']"
       />
       <div class="download-entries">
         <div
