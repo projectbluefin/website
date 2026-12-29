@@ -7,6 +7,7 @@ import {
 import { computed, onMounted, ref } from 'vue'
 import { getDakotaVersions } from '../../composables'
 import { DAKOTA_ISOS } from '../../data/dakota-isos'
+import { DAKOTA_CHIP_ORDER, DAKOTA_MAJOR_ORDER, DAKOTA_PACKAGE_LABELS } from '../../data/dakota-packages'
 import DakotaVersionChips from './DakotaVersionChips.vue'
 
 interface DownloadEntry {
@@ -31,24 +32,16 @@ const entries: DownloadEntry[] = DAKOTA_ISOS.map(iso => ({
   checksumUrl: `${BASE}/${iso.filename}-CHECKSUM`,
 }))
 
-const VERSION_LABELS: Record<string, string> = {
-  'kernel': 'Kernel',
-  'gnome': 'GNOME',
-  'mesa': 'Mesa',
-  'nvidia': 'NVIDIA',
-  'freedesktop-sdk': 'Freedesktop SDK',
-  'bootc': 'bootc',
-}
-
 const versionRows = computed(() => {
   if (!versions.value || versions.value.status !== 'verified') {
     return []
   }
-  return Object.entries(versions.value.packages)
-    .filter(([key]) => key in VERSION_LABELS)
-    .map(([key, value]) => ({
-      label: VERSION_LABELS[key],
-      value,
+  const packages = versions.value.packages
+  return DAKOTA_MAJOR_ORDER
+    .filter(key => packages[key])
+    .map(key => ({
+      label: DAKOTA_PACKAGE_LABELS[key],
+      value: packages[key],
     }))
 })
 
@@ -98,7 +91,7 @@ onMounted(async () => {
     <div class="download-section">
       <DakotaVersionChips
         class="secondary-chips"
-        :keys="['systemd', 'podman', 'pipewire', 'flatpak', 'baseline']"
+        :keys="[...DAKOTA_CHIP_ORDER, 'baseline']"
       />
       <div class="download-entries">
         <div

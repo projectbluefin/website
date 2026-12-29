@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { DAKOTA_DOCS_ORDER, DAKOTA_MAJOR_ORDER } from '../../src/data/dakota-packages'
 
 import { IMAGE_SBOM_REGISTRY } from '../lib/image-sbom-registry.js'
 
@@ -24,24 +25,14 @@ describe('version projection and consumer drift gate', () => {
     expect(bluefinRegistryKeys).toContain('kernel')
   })
 
-  it('every DAKOTA_KEYS entry in SectionPicker.vue resolves to a dakota registry field', () => {
-    const sectionPickerSource = readFileSync(
-      join(rootDir, 'src/components/sections/SectionPicker.vue'),
-      'utf8',
-    )
-    const dakotaKeysMatch = sectionPickerSource.match(/const\s+DAKOTA_KEYS\s*=\s*\[([\s\S]*?)\]/)
-    expect(dakotaKeysMatch, 'Could not find DAKOTA_KEYS in SectionPicker.vue').not.toBeNull()
-
-    const dakotaKeys = dakotaKeysMatch![1]
-      .split(',')
-      .map(k => k.trim().replace(/['"]/g, ''))
-      .filter(Boolean)
-
-    expect(dakotaKeys.length).toBeGreaterThan(0)
-    for (const key of dakotaKeys) {
+  it('every Dakota display key resolves to a dakota registry field', () => {
+    for (const key of new Set([
+      ...DAKOTA_MAJOR_ORDER,
+      ...DAKOTA_DOCS_ORDER
+    ])) {
       expect(
         dakotaRegistryKeys.has(key),
-        `DAKOTA_KEYS entry "${key}" in SectionPicker.vue must resolve to a dakota package in IMAGE_SBOM_REGISTRY`,
+        `"${key}" must resolve to a dakota package in IMAGE_SBOM_REGISTRY`,
       ).toBe(true)
     }
   })

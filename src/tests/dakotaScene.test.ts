@@ -21,8 +21,8 @@ describe('dakotaScene.vue', () => {
   it('renders the hero title and tag', () => {
     const wrapper = mountScene()
 
-    expect(wrapper.get('.hero-title').text()).toBe('Dakota')
-    expect(wrapper.get('.hero-tag strong').text()).toContain('Project Bluefin Presents')
+    expect(wrapper.get('.hero-title').text()).toBe('Bluefin')
+    expect(wrapper.get('.hero-tag strong').text()).toBe('Presenting')
   })
 
   it('renders the description with expected external links', () => {
