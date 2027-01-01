@@ -84,7 +84,11 @@ jobs:
 
       - name: Check for existing alert issue
         id: find
-        uses: projectbluefin/actions/actions/find-alert-issue@9e85d6ebf6771185c1dee7e0f75dce95c5f03615 # v1
+        # v1 is a moving tag in projectbluefin/actions, so this SHA pin stops
+        # matching v1 as soon as v1 advances; zizmor's online ref-version-mismatch
+        # audit reports that as a medium finding. The frozen SHA is intentional
+        # and updated deliberately, so suppress only ref-version-mismatch.
+        uses: projectbluefin/actions/actions/find-alert-issue@9e85d6ebf6771185c1dee7e0f75dce95c5f03615 # v1 # zizmor: ignore[ref-version-mismatch]
         with:
           title: "[CI] ${{ github.event.workflow_run.name }} failed on main"
 

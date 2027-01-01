@@ -33,7 +33,7 @@ describe('ci-alert existing alert lookup step', () => {
       /^projectbluefin\/actions\/actions\/find-alert-issue@[0-9a-f]{40}$/,
     )
     expect(workflowRaw).toMatch(
-      /uses:\s+projectbluefin\/actions\/actions\/find-alert-issue@[0-9a-f]{40}\s+#\s+v\d+\b/,
+      /uses:\s+projectbluefin\/actions\/actions\/find-alert-issue@[0-9a-f]{40}\s+#\s+v\d+\s+#\s+zizmor:\s+ignore\[ref-version-mismatch\]/,
     )
     expect(workflowRaw).not.toContain('zizmor: ignore[unpinned-uses]')
     expect(step!.run).toBeUndefined()
