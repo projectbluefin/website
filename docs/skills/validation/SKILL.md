@@ -51,6 +51,11 @@ Do not run the full application suite for documentation-only changes.
 14. Renovate's org-inherited config (`projectbluefin/renovate-config`) enables `automerge` for digest, pin, patch and minor updates. This repository's policy is that only pin/pinDigest updates merge on their own, so the first `packageRules` entry in `renovate.json` sets `automerge: false` for major, minor, patch and digest, and the later pin rule re-enables it for pins. `scripts/tests/renovate-automerge-policy.test.ts` applies the rules in order and fails if a routine update would merge without a person. Do not remove the override: without it Renovate reports "Automerge: Enabled" on routine update PRs.
 15. A page that loads a script from another host needs `integrity="sha384-<digest>"` and `crossorigin="anonymous"`, computed from a URL that names a published file (`@5.3.2/index.umd.js`, not the bare `@5.3.2`, which jsDelivr generates). Browsers silently ignore a value without the algorithm prefix. `scripts/tests/external-script-integrity.test.ts` checks every committed HTML page.
 
+16. For a security override, run `npm ls ws katex` after `npm ci` to check
+    both paths to `ws` through Happy DOM and Miniflare. A shared copy can
+    replace a nested installation. Check the resolved versions against the
+    advisories and run lint to exercise the Markdown parser that uses KaTeX.
+
 Documentation-only check:
 
 ```bash
@@ -140,6 +145,8 @@ npm run build
   of `npm ci`, risking unreviewed lockfile drift in credentialed jobs.
 
 ## Verification
+
+Check the installed dependency paths with `npm ls ws katex`.
 
 For locale-bundle inventory changes, keep every supported locale in
 `SUPPORTED_LOCALES` in `src/tests/useLocale.test.ts`, rather than adding

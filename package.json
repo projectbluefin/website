@@ -70,6 +70,8 @@
     "wrangler": "4.177.0"
   },
   "overrides": {
-    "tinypool": "^2.2.0"
+    "tinypool": "^2.2.0",
+    "ws": "^8.23.4",
+    "katex": "^0.18.2"
   }
 }
