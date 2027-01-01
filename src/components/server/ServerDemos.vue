@@ -61,16 +61,30 @@ function advance() {
 }
 
 /* ── Drag-to-scroll ── */
+const DRAG_CLICK_THRESHOLD_PX = 5
 const innerEl = ref<HTMLElement | null>(null)
 const isDragging = ref(false)
+let dragStartX = 0
 let dragStartY = 0
 let dragStartScrollTop = 0
+let didDrag = false
+let suppressClick = false
+let suppressClickTimer: ReturnType<typeof setTimeout> | undefined
+
+function clearSuppressClick() {
+  suppressClick = false
+  clearTimeout(suppressClickTimer)
+  suppressClickTimer = undefined
+}
 
 function onDragStart(e: MouseEvent) {
   if (e.button !== 0) {
     return
   }
+  clearSuppressClick()
   isDragging.value = true
+  didDrag = false
+  dragStartX = e.clientX
   dragStartY = e.clientY
   dragStartScrollTop = innerEl.value?.scrollTop ?? 0
   document.addEventListener('mousemove', onDragMove)
@@ -81,21 +95,46 @@ function onDragMove(e: MouseEvent) {
   if (!isDragging.value) {
     return
   }
+  const dx = e.clientX - dragStartX
   const dy = e.clientY - dragStartY
+  if (Math.hypot(dx, dy) >= DRAG_CLICK_THRESHOLD_PX) {
+    didDrag = true
+  }
   if (innerEl.value) {
     innerEl.value.scrollTop = dragStartScrollTop - dy
   }
 }
 
 function onDragEnd() {
+  if (isDragging.value && didDrag) {
+    suppressClick = true
+    clearTimeout(suppressClickTimer)
+    suppressClickTimer = setTimeout(() => {
+      suppressClick = false
+      suppressClickTimer = undefined
+    }, 0)
+  }
   isDragging.value = false
+  didDrag = false
   document.removeEventListener('mousemove', onDragMove)
   document.removeEventListener('mouseup', onDragEnd)
+}
+
+function onInnerClick(e: MouseEvent) {
+  if (!suppressClick) {
+    return
+  }
+  clearSuppressClick()
+  e.preventDefault()
+  e.stopPropagation()
 }
 
 onMounted(() => cycle())
 onUnmounted(() => {
   clearTimeout(timer)
+  isDragging.value = false
+  didDrag = false
+  clearSuppressClick()
   onDragEnd()
 })
 
@@ -180,6 +219,8 @@ const urlMap: Record<Phase, string> = {
               class="img-wrap-inner"
               :class="{ 'is-dragging': isDragging }"
               @mousedown="onDragStart"
+              @dragstart.prevent
+              @click.capture="onInnerClick"
             >
               <div style="padding: 8px">
                 <ServerHighlights v-if="phase === 'highlights'" />
