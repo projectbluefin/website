@@ -45,9 +45,10 @@ an unidentified player request.
 
 When YouTube refuses playback during startup, release opening-frame confirmation
 and keep the poller available for the next playable segment. When a natural
-handoff finishes on a failed buffer, run the next boundary after updating the
-store and releasing the swap guard. A refused video may never report duration
-or `ENDED`, so its clock cannot drive recovery.
+handoff or a manual skip finishes on a failed buffer, run the next boundary
+after updating the store and releasing the swap guard. A refused video may never
+report duration or `ENDED`, so its clock cannot drive recovery. This means
+Previous onto a refused video moves forward again.
 
 ## Common Rationalizations
 
