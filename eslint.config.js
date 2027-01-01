@@ -42,7 +42,13 @@ export default antfu({
     'style/list-style': 'off',
     'style/array-bracket-spacing': ['error', 'never'],
     'style/object-curly-spacing': ['error', 'always'],
-    'style/operator-linebreak': ['error', 'before', { overrides: { '=': 'before' } }],
+    'style/operator-linebreak': [
+      'error',
+      'before',
+      {
+        overrides: { '=': 'before' }
+      },
+    ],
     'curly': ['error', 'all'],
     'node/prefer-global/process': ['error', 'always'],
     // @antfu/eslint-config v10 adds these e18e rules with auto-fixes that
