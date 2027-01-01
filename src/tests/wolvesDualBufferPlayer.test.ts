@@ -1285,31 +1285,74 @@ describe('useDualBufferPlayer', () => {
       expect(player.activeSide.value).toBe('b')
     })
 
-    it('never runs Part II\'s identity over another segment\'s audio', async () => {
+    it.each([
+      {
+        refused: [1],
+        segmentCount: 3,
+        expectedIndex: 2,
+        finished: false
+      },
+      {
+        refused: [1],
+        segmentCount: 2,
+        expectedIndex: 1,
+        finished: true
+      },
+      {
+        refused: [1, 2],
+        segmentCount: 4,
+        expectedIndex: 3,
+        finished: false
+      },
+    ])('advances past refused segments $refused in a $segmentCount-segment show', async ({ refused, segmentCount, expectedIndex, finished }) => {
       const store = useCinematicStore()
-      // Permanently unplayable: the cue is refused and so is the recovery load.
-      FakePlayer.failingVideoIds = new Set([CINEMATIC_SEGMENTS[1].youtubeId])
+      store.segments = store.segments.slice(0, segmentCount)
+      FakePlayer.failingVideoIds = new Set(refused.map(index => store.segments[index].youtubeId))
 
       const player = await startPlayer()
       const [playerA, playerB] = FakePlayer.instances
       playerA.duration = 424
-
       playerA.currentTime = 424 - 1.7
       vi.advanceTimersByTime(TIME_POLL_MS)
-      vi.advanceTimersByTime(COLD_SKIP_PLAYBACK_TIMEOUT_MS + 3000)
 
-      // The show cannot invent media it does not have, so silence under Part II's
-      // titles is the honest outcome. What must never happen is Part II's titles and
-      // slides over a DIFFERENT song — that is the reported defect.
-      const activePlayer = player.activeSide.value === 'a'
+      for (const index of refused) {
+        expect(store.pendingSegmentIndex).toBe(index)
+        const onAir = player.activeSide.value === 'a'
+          ? playerA
+          : playerB
+        expect(onAir.getVideoData().video_id).toBe('')
+        vi.advanceTimersByTime(store.crossfadeMsAt(index) + 32)
+      }
+      vi.advanceTimersByTime(store.crossfadeMsAt(expectedIndex) + 32)
+
+      expect(store.segmentIndex).toBe(expectedIndex)
+      expect(store.finished).toBe(finished)
+      expect(store.crossfading).toBe(false)
+      const onAir = player.activeSide.value === 'a'
         ? playerA
         : playerB
-      const onAir = activePlayer.getVideoData().video_id
-      if (store.segmentIndex === 1 && onAir !== '') {
-        expect(onAir).toBe(CINEMATIC_SEGMENTS[1].youtubeId)
+      expect(onAir.playing).toBe(!finished)
+      if (!finished) {
+        expect(onAir.getVideoData().video_id).toBe(store.segments[expectedIndex].youtubeId)
+        expect(onAir.muted).toBe(false)
       }
-      // And the buffer that is audible is never left playing a neighbouring segment.
-      expect(onAir).not.toBe(CINEMATIC_SEGMENTS[2].youtubeId)
+    })
+
+    it('starts the clock on the next playable segment when the opener is refused', async () => {
+      const store = useCinematicStore()
+      FakePlayer.failingVideoIds = new Set([store.segments[0].youtubeId])
+
+      const player = await startPlayer()
+      vi.advanceTimersByTime(store.crossfadeMsAt(1) + 32)
+
+      const [, playerB] = FakePlayer.instances
+      expect(store.segmentIndex).toBe(1)
+      expect(player.activeSide.value).toBe('b')
+      expect(playerB.getVideoData().video_id).toBe(store.segments[1].youtubeId)
+      expect(playerB.muted).toBe(false)
+      playerB.duration = 180
+      advancePlayback(1000)
+      expect(store.segmentElapsed).toBeGreaterThan(0)
     })
 
     it('does not promote a buffer holding the previous segment as the next one', async () => {
