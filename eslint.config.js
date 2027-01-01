@@ -35,6 +35,14 @@ export default antfu({
       }
     ],
     'style/comma-dangle': 'off',
+    // @antfu/eslint-config v11 brings @stylistic v6. Keep the v10 layout checks:
+    // `style/list-style` is new to the preset and would reflow current code.
+    // It took over the two spacing rules below, so set them here. v6 also
+    // wants `=` at the end of the line before a leading `|`; v10 did not.
+    'style/list-style': 'off',
+    'style/array-bracket-spacing': ['error', 'never'],
+    'style/object-curly-spacing': ['error', 'always'],
+    'style/operator-linebreak': ['error', 'before', { overrides: { '=': 'before' } }],
     'curly': ['error', 'all'],
     'node/prefer-global/process': ['error', 'always'],
     // @antfu/eslint-config v10 adds these e18e rules with auto-fixes that
