@@ -44,6 +44,13 @@
       "enabled": false
     },
     {
+      "description": "Hold sass below v2: vite (currently 8.4.4) only peers sass ^1.x, so a sass 2 bump cannot refresh package-lock.json and fails npm ci. Remove this rule in the PR that moves vite to a release whose peer range includes sass 2; scripts/tests/sass-hold.test.ts fails CI until then.",
+      "matchDepNames": [
+        "sass"
+      ],
+      "allowedVersions": "<2.0.0"
+    },
+    {
       "description": "A Node major brings a newer bundled npm. Remind whoever merges it to raise constraints.npm in the same PR, since updates to that pin are switched off above.",
       "matchDepNames": [
         "node"

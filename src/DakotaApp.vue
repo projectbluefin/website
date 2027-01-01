@@ -5,6 +5,7 @@ import DakotaHighlights from './components/dakota/DakotaHighlights.vue'
 import DakotaScene from './components/dakota/DakotaScene.vue'
 import DakotaVersionCard from './components/dakota/DakotaVersionCard.vue'
 import PageLoading from './components/PageLoading.vue'
+import ParallaxWrapper from './components/sections/ParallaxWrapper.vue'
 import TopNavbar from './components/TopNavbar.vue'
 import { resolveLocale, setLocale } from './composables/useLocale'
 
@@ -33,52 +34,56 @@ setLocale(currentLocale)
     <PageLoading v-if="isLoading" />
     <TopNavbar v-show="!isLoading" />
 
-    <div v-show="!isLoading" class="dakota-layout">
-      <!-- Left: text, video, highlights -->
-      <div class="col-left">
-        <DakotaScene />
-        <div class="video-wrap">
-          <iframe
-            src="https://www.youtube.com/embed/v18c8ipK02A"
-            title="Dakota"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          />
-        </div>
-        <div class="release-links">
-          <span>Read the announcements:</span>
-          <div class="release-link-item">
-            <a
-              href="https://docs.projectbluefin.io/blog/making-our-own-fate/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >Alpha 2 Release →</a>
-            <a
-              href="https://docs.projectbluefin.io/blog/dakota-alpha-1/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >Alpha 1 Release →</a>
+    <div v-show="!isLoading">
+      <ParallaxWrapper>
+        <div class="dakota-layout">
+          <!-- Left: text, video, highlights -->
+          <div class="col-left">
+            <DakotaScene />
+            <div class="video-wrap">
+              <iframe
+                src="https://www.youtube.com/embed/-hRI3Kb2Qic"
+                title="Dakota"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              />
+            </div>
+            <div class="release-links">
+              <span>Read the announcements:</span>
+              <div class="release-link-item">
+                <a
+                  href="https://docs.projectbluefin.io/blog/welcome-to-the-all-new-bluefin/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Beta Release →</a>
+                <a
+                  href="https://docs.projectbluefin.io/blog/dakota-alpha-6/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Alpha 6 Release →</a>
+              </div>
+            </div>
+            <DakotaHighlights />
+          </div>
+
+          <!-- Right: version card + secondary chips -->
+          <div class="col-right">
+            <div class="col-right-sticky">
+              <DakotaVersionCard />
+              <a
+                class="github-btn"
+                href="https://github.com/projectbluefin/dakota"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <IconGithubCircle />
+                View on GitHub
+              </a>
+            </div>
           </div>
         </div>
-        <DakotaHighlights />
-      </div>
-
-      <!-- Right: version card + secondary chips -->
-      <div class="col-right">
-        <div class="col-right-sticky">
-          <DakotaVersionCard />
-          <a
-            class="github-btn"
-            href="https://github.com/projectbluefin/dakota"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <IconGithubCircle />
-            View on GitHub
-          </a>
-        </div>
-      </div>
+      </ParallaxWrapper>
     </div>
   </main>
 </template>
@@ -86,10 +91,6 @@ setLocale(currentLocale)
 <style scoped lang="scss">
 .dakota-page {
   position: relative;
-  background-image: url('/evening/night-sky.webp');
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
 
   &::after {
     content: '';
@@ -107,6 +108,8 @@ setLocale(currentLocale)
 .dakota-layout {
   position: relative;
   z-index: 1;
+  height: auto;
+  border-bottom: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;

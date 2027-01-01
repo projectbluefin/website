@@ -43,6 +43,12 @@ window: `origin` identifies the IFrame API caller, `widget_referrer` identifies
 the embedding page and prevents an otherwise playable track from being treated as
 an unidentified player request.
 
+When YouTube refuses playback during startup, release opening-frame confirmation
+and keep the poller available for the next playable segment. When a natural
+handoff finishes on a failed buffer, run the next boundary after updating the
+store and releasing the swap guard. A refused video may never report duration
+or `ENDED`, so its clock cannot drive recovery.
+
 ## Common Rationalizations
 
 - "The player reported the right time in a mock." Real IFrame readiness,
@@ -112,6 +118,9 @@ Load only the reference the change needs.
 - [ ] Relevant unit tests, typecheck, and build pass.
 - [ ] Chromium checks cover bounds and controls.
 - [ ] Production deployment follows the validation skill.
+
+Check refused opening, middle, final, and consecutive segments with
+`npx vitest run src/tests/wolvesDualBufferPlayer.test.ts`.
 
 For the Director's Cut finale, the focused loop is:
 

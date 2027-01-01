@@ -79,6 +79,12 @@ describe('rssFeed.vue', () => {
     const posts = wrapper.findAll('article.blog-post')
     expect(posts).toHaveLength(3)
     expect(posts[0].get('.post-title a').text()).toBe('Introducing Project Bluefin')
+    // The blog has no such posts, so they link to live docs pages on the same topics
+    expect(posts.map(p => p.get('.post-title a').attributes('href'))).toEqual([
+      'https://docs.projectbluefin.io/introduction/',
+      'https://docs.projectbluefin.io/bluefin-dx/',
+      'https://docs.projectbluefin.io/administration/',
+    ])
   })
 
   it('applies perPage to the fallback posts as well', async () => {

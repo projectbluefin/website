@@ -29,8 +29,8 @@
     "check:image-sboms": "node scripts/update-image-versions.js --check-only"
   },
   "dependencies": {
-    "@fontsource/michroma": "^5.2.8",
-    "@fontsource/share-tech-mono": "^5.2.7",
+    "@fontsource/michroma": "^6.0.0",
+    "@fontsource/share-tech-mono": "^6.0.0",
     "@iconify-prerendered/vue-mdi": "^0.28.1737398331",
     "@iframe-resizer/child": "5.5.9",
     "@iframe-resizer/parent": "5.5.9",
@@ -54,22 +54,24 @@
     "@types/node": "26.6.12",
     "@types/qrcode": "1.5.6",
     "@types/sanitize-html": "2.16.2",
-    "@vitejs/plugin-vue": "6.1.1",
+    "@vitejs/plugin-vue": "6.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vue/test-utils": "2.6.0",
     "@xmldom/xmldom": "0.9.12",
     "eslint": "10.17.0",
     "eslint-plugin-format": "2.0.1",
     "happy-dom": "21.0.4",
-    "playwright": "1.66.0",
+    "playwright": "1.66.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vite": "8.4.3",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
-    "vue-tsc": "3.4.1",
-    "wrangler": "4.173.1"
+    "vue-tsc": "3.4.5",
+    "wrangler": "4.177.0"
   },
   "overrides": {
-    "tinypool": "^2.2.0"
+    "tinypool": "^2.2.0",
+    "ws": "^8.23.4",
+    "katex": "^0.18.2"
   }
 }

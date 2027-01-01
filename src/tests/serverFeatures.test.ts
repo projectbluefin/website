@@ -69,6 +69,12 @@ describe('serverFeatures.vue', () => {
 
     const badges = clientGrid.findAll('.app-badge').map(b => b.text())
     expect(badges).toEqual(['Agentic AI Foundation', 'RHEL Lightspeed'])
+
+    const links = clientGrid.findAll('.app-card').map(c => c.attributes('href'))
+    expect(links).toEqual([
+      'https://github.com/aaif-goose/goose',
+      'https://github.com/rhel-lightspeed/linux-mcp-server',
+    ])
   })
 
   it('renders the RHEL Lightspeed attribution row', () => {
@@ -76,7 +82,7 @@ describe('serverFeatures.vue', () => {
 
     const lightspeedRow = wrapper.get('.lightspeed-row')
     expect(lightspeedRow.text()).toContain('RHEL Lightspeed')
-    expect(lightspeedRow.get('a').attributes('href')).toContain('redhat.com')
+    expect(lightspeedRow.get('a').attributes('href')).toBe('https://www.redhat.com/en/lightspeed')
   })
 
   it('cards without CNCF tier get no badge element', () => {

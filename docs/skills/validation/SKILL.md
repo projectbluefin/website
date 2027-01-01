@@ -49,6 +49,12 @@ Do not run the full application suite for documentation-only changes.
 12. Renovate's npm pin (`constraints.npm` in `renovate.json`) must match the npm CI runs, which is the one bundled with Node (`node-version: '26'` → npm 11). With npm 12, Renovate's lock-file updates failed (#1009, `EALLOWREMOTE`). Renovate doesn't offer updates to the pin, so a Node major PR that brings a newer npm fails `scripts/tests/npm-constraint.test.ts` with the exact value to set. Fix it by raising `constraints.npm` in that same PR, not by editing or skipping the test.
 13. For CI alert workflow edits, add a `scripts/tests/ci-alert-*.test.ts` vitest test that loads `.github/workflows/ci-alert.yml` and asserts on the step shell (or, for steps delegated to a SHA-pinned shared action such as `projectbluefin/actions/actions/find-alert-issue`, asserts the pinned `uses`, `with`, and `run === undefined`). When asserting literal GitHub Actions `${{ ... }}` strings in TypeScript workflow tests, escape them inside a backtick template literal (`` `\${{ ... }}` ``) rather than a single-quoted string so ESLint's `no-template-curly-in-string` rule does not fail `npm run lint`. For inline `run:` steps, run the actual jq filter from the workflow against fixtures rather than re-implementing the filter in JavaScript. `gh api` defaults to POST once any `-f` field is passed, so the unsupported `-G` shorthand aborts with "unknown shorthand flag: 'G'" before the request is sent — replace it with `--method GET`, and let the test assert both that `-G` is gone and that `--method GET` is present.
 14. Renovate's org-inherited config (`projectbluefin/renovate-config`) enables `automerge` for digest, pin, patch and minor updates. This repository's policy is that only pin/pinDigest updates merge on their own, so the first `packageRules` entry in `renovate.json` sets `automerge: false` for major, minor, patch and digest, and the later pin rule re-enables it for pins. `scripts/tests/renovate-automerge-policy.test.ts` applies the rules in order and fails if a routine update would merge without a person. Do not remove the override: without it Renovate reports "Automerge: Enabled" on routine update PRs.
+15. A page that loads a script from another host needs `integrity="sha384-<digest>"` and `crossorigin="anonymous"`, computed from a URL that names a published file (`@5.3.2/index.umd.js`, not the bare `@5.3.2`, which jsDelivr generates). Browsers silently ignore a value without the algorithm prefix. `scripts/tests/external-script-integrity.test.ts` checks every committed HTML page.
+
+16. For a security override, run `npm ls ws katex` after `npm ci` to check
+    both paths to `ws` through Happy DOM and Miniflare. A shared copy can
+    replace a nested installation. Check the resolved versions against the
+    advisories and run lint to exercise the Markdown parser that uses KaTeX.
 
 Documentation-only check:
 
@@ -76,10 +82,12 @@ every registered image. It performs no documentation or source-tree fallbacks.
 Missing evidence means the website does not display that product's versions.
 
 The live smoke test runs in the release-paced `Update Live Data` workflow
-(`.github/workflows/update-content.yml`) on `dakota-release` repository
-dispatches or manual `workflow_dispatch`, not on a timer. It verifies against
+(`.github/workflows/update-content.yml`) on `dakota-release` or
+`server-release` repository dispatches or manual `workflow_dispatch`, not on a
+timer. It verifies against
 the live registry and files deduplicated issues. A registry or signature
-regression may therefore wait until the next Dakota release to be reported;
+regression may therefore wait until the next Dakota or Server release to be
+reported;
 run `check:image-sboms` between releases for a manual, read-only check. It
 writes nothing and deploys nothing.
 
@@ -137,6 +145,8 @@ npm run build
   of `npm ci`, risking unreviewed lockfile drift in credentialed jobs.
 
 ## Verification
+
+Check the installed dependency paths with `npm ls ws katex`.
 
 For locale-bundle inventory changes, keep every supported locale in
 `SUPPORTED_LOCALES` in `src/tests/useLocale.test.ts`, rather than adding

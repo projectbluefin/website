@@ -79,6 +79,10 @@ stay in the source form even in a complete translation: author attributions
 card product names such as `TryBluefin.Wolves.Cards.Dakota`. Translate the copy
 around them (`ComingSoonBadge`, `ServerDescription`), not the names.
 
+Some keys never appear in a `t('...')` call: `SceneContent`/`SceneQuote` props,
+`Navigation.vue` link names, `LangUsersListItems`. Rename those uses too;
+`src/tests/locale-keys-props.test.ts` checks them. A new key list needs a case there.
+
 ## Locale HTML rendering
 
 Locale strings may contain markdown and a small set of raw HTML tags (`<br>`,
@@ -115,18 +119,33 @@ The main-site download cards are owned by
 renders two cards side-by-side: **Bluefin** (`TryBluefin.Wolves.Cards.Bluefin`,
 linking to `https://docs.projectbluefin.io/downloads/`
 with `DakotaDescription` and `dakota-versions.json` rows) and **Bluefin Server** (`TryBluefin.Wolves.Cards.Server`, linking to `/server/`
-with `ServerDescription` and `SERVER_VERSIONS` rows). Both carry the
+with `ServerDescription` and version rows from `getServerVersions()`). Both carry the
 `BetaRibbon` corner ribbon. Below both cards, `.older-bluefin-note` renders
 `TryBluefin.OlderNote` via `renderMarkdownInline`, linking to
-`https://docs.projectbluefin.io/downloads/`. `SectionPicker.vue` sorts version
-rows alphabetically (case-insensitive) across both cards and uses
+`https://docs.projectbluefin.io/downloads/`. `SectionPicker.vue` lists Bluefin rows
+in `DAKOTA_DOCS_ORDER` (`src/data/dakota-packages.ts`), sorts Bluefin Server rows
+alphabetically (case-insensitive), and uses
 `ProductVersionCard`'s `imageScale` prop (`3000 / 1913` for `alamosaurus.webp`)
-to equalize visible artwork height. The Bluefin card displays `Base OS: FSDK 26.08`
-(hand-maintained from `projectbluefin/dakota`'s `elements/freedesktop-sdk.bst`
-junction until `buildstream-sbom` emits it in the SPDX) and omits `PipeWire`.
-Each card column includes a `.download-btn` below the card: both Bluefin
-(`Download ISO`) and Bluefin Server (`TryBluefin.DownloadButton`) link to
-`https://docs.projectbluefin.io/downloads/`.
+to equalize visible artwork height. The Bluefin card shows the
+packages present in `dakota-versions.json` (including `PipeWire`); the
+Bluefin Server card shows `Base OS: FSDK` from `server-versions.json`.
+Each card column includes a `.download-btn` below the card: Bluefin
+(`Download ISO`) links to `https://docs.projectbluefin.io/downloads/` and
+Bluefin Server (`TryBluefin.DownloadButton`) links to
+`https://github.com/projectbluefin/server/releases/latest`.
+
+The Update Live Data workflow runs `npm run update:server-versions` to generate
+`public/server-versions.json`. The front-page card and the Releases & Components
+box on `/server/` use `SERVER_VERSIONS` from `src/data/server-versions.ts` when
+that file is unavailable or its status is not `verified`. Follow the
+[image version pipeline](../../reference/image-version-pipeline.md) to refresh
+the fallback values.
+
+On `/dakota/`, `DakotaVersionCard.vue` builds its Download ISO and Verify links
+from `DAKOTA_ISOS` in `src/data/dakota-isos.ts` (under `https://projectbluefin.dev/`),
+not from `public/dakota-versions.json`. Keep `DAKOTA_ISOS` pointed at the stable
+installer (`bluefin-stable-x86_64.iso`), which is refreshed in place on each
+release — versioned Alpha filenames are retired and return 404.
 
 Legacy keys (`Classic`, `Lts`, `Utah`, `Dakota`) remain in
 `src/locales/en-US.json` so existing locale files do not fail the orphan-key
@@ -299,6 +318,20 @@ npx vitest run src/tests/locale-completeness.test.ts
 - [ ] Unlisted status is unchanged.
 - [ ] Relevant checks pass.
 
+Trace the Server updater and fallback:
+
+```bash
+git grep -nE 'update:server-versions|server-versions.json|SERVER_VERSIONS|status === .verified.' -- \
+  package.json .github/workflows/update-content.yml scripts/update-server-versions.js \
+  src/composables.ts src/components/sections/SectionPicker.vue src/components/server/ServerVersion.vue
+```
+
+Re-derive the `/dakota/` installer source:
+
+```bash
+git grep -nE 'DAKOTA_ISOS|projectbluefin\.dev' -- src/data/dakota-isos.ts src/components/dakota/DakotaVersionCard.vue
+```
+
 Re-derive the exact-match locale selection (no language-subtag fallback):
 
 ```bash
@@ -335,103 +368,15 @@ drifted from current `en-US.json` copy.
 ## References
 
 - `../../reference/content-map.md`
+- `../../reference/image-version-pipeline.md`
 - `../../reference/production-entrypoints.md`
 - `../design-gate/SKILL.md`
 
 ## Image version pipeline
 
-### Registry ownership
-
-The image version registry lives in `scripts/lib/image-sbom-registry.js`
-(`scripts/lib/image-version-audit.js` is the orchestrator that consumes it).
-Each entry declares an OCI image reference, required and optional SPDX package
-names, and the `product` it belongs to (`bluefin` or `dakota`). To add a field:
-
-1. Add a `packages` entry to the relevant record in the registry.
-2. Mark it `required: true` if its absence should remove the product from display.
-3. If the package name resolves to more than one version, add an `element`
-   (BuildStream) or `type`/`foundBy` (Syft) selector and pin the fixture
-   evidence in `scripts/tests/image-sbom-registry.test.ts`.
-4. Run `npm run update:image-versions` to regenerate outputs.
-
-BuildStream SBOMs can contain the same package name in several elements.
-Name-only lookup is ambiguous when accepted versions differ and must publish
-nothing. Add an `element` selector instead of choosing the highest version.
-
-### SBOM sources
-
-| Product | Registry | Image / Tag |
-|---|---|---|
-| Bluefin stable | `ghcr.io/ublue-os/bluefin` | Cosign-verified, SPDX referrer (`:stable`) |
-| Bluefin stable NVIDIA | `ghcr.io/ublue-os/bluefin-nvidia-open` | Cosign-verified, SPDX referrer (`:stable`) |
-| Dakota | `ghcr.io/projectbluefin/dakota` | Cosign-verified, SPDX referrer (`:stable`, kernel element `core/linux-fdsdk.bst`) |
-| Dakota NVIDIA | `ghcr.io/projectbluefin/dakota-nvidia` | Cosign-verified, SPDX referrer (`:stable`) |
-
-### Fail-closed behavior
-
-If an image's SPDX referrer is missing or cosign verification fails, the image
-is recorded as `status: "unavailable"` in the audit. Unavailable evidence
-removes the corresponding website claims — no version is displayed for that
-product variant. The pipeline never falls back to documentation, source trees,
-or cached values.
-
-An image whose required fields all resolved but whose *optional* fields did not
-is `status: "degraded"`: its verified values are still published, the
-unresolved fields are omitted, and an issue is opened. Ambiguity counts as
-failure at both levels — a required ambiguous field makes the image
-unavailable, an optional one degrades it.
-
-A record with `pendingSbom: true` or an empty `packages` map stays
-`unavailable` with `errorCode: "pending-mapping"` even after the image starts
-publishing an SBOM. Publication is not a mapping; someone has to review which
-package names map to which website fields.
-
-`public/dakota-versions.json` keeps `packages.baseline` as static hardware
-metadata, preserved by `update:image-versions`. ISO downloads are not in that
-file: deploys restore it from the live-data cache, which would ship a stale
-filename. When a new Dakota Alpha ISO is released, update `DAKOTA_ISOS` in
-`src/data/dakota-isos.ts` to point to the new ISO filename. If gaming-image evidence is unavailable, do not
-infer OGC Kernel from the NVIDIA driver or a source tree.
-
-Bluefin Server versions are refreshed automatically by `npm run update:server-versions`
-(`scripts/update-server-versions.js`) in `.github/workflows/update-content.yml`,
-which downloads the latest `projectbluefin/server` release SPDX asset, verifies
-its SLSA provenance via `gh attestation verify`, and writes `public/server-versions.json`
-(persisted alongside `public/dakota-versions.json` in the `website-live-data-*`
-Actions cache). `SectionPicker.vue` and `ServerVersion.vue` read `public/server-versions.json`
-at runtime via `getServerVersions()` and fall back to `src/data/server-versions.ts`
-when unavailable. Never substitute Flatcar or another product's data.
-
-```bash
-tag=$(gh release view -R projectbluefin/server --json tagName -q .tagName)
-gh release download "$tag" -R projectbluefin/server -p "bluefin-server_${tag#v}.spdx.json" -D /var/tmp/website-agent --clobber
-jq -r '.packages[] | select(.SPDXID|test("components-linux-0|systemd-base-0|ignition-ignition-0|k0s-bin-0|kubeadm-bin-1|kubeadm-bin-4|openzfs-0|nvidia-open-595-0")) | "\(.SPDXID)\t\(.versionInfo)"' "/var/tmp/website-agent/bluefin-server_${tag#v}.spdx.json"
-```
-
-Name-only `linux` lookup in the Server SPDX is ambiguous: bootstrap headers
-also carry a `linux` package. Use the `components-linux-0` SPDXID.
-
-### Commands
-
-```bash
-npm run check:image-sboms       # Manual, read-only live verification (exits nonzero on missing evidence)
-npm run update:image-versions   # Regenerate public/*-versions.json and stream-versions.yml
-```
-
-The live smoke test runs in the release-paced `Update Live Data` workflow
-(`.github/workflows/update-content.yml`) on `dakota-release` repository
-dispatches or manual `workflow_dispatch`. It runs `update:image-versions`
-against the live registry and files deduplicated issues. A registry or
-signature regression may wait until the next Dakota release to be reported.
-`check:image-sboms` is the manual, read-only form of the same verification: it
-writes no file and triggers no deployment, so run it locally between releases
-when you need a current check.
-
-### Rule
-
-**Unavailable image evidence removes website claims.** A product whose SBOM
-cannot be verified does not display version data. This is intentional — showing
-unverifiable versions is worse than showing nothing.
+Registry ownership, SBOM sources, fail-closed rules, the Server version
+refresh recipe, and the commands are in
+[`image-version-pipeline.md`](../../reference/image-version-pipeline.md).
 
 ## Social preview cards
 
@@ -481,6 +426,20 @@ during site builds (`npm run build`).
 `src/assets/svg/growth_bluefins.svg`. The matplotlib chart title `<g>` is
 matched by its `<!-- Weekly Active Devices -->` comment rather than a hardcoded
 `text_N` ID, because matplotlib increments `text_N` as new axis ticks are added.
+
+## Main-site video
+The intro video ID lives in `SectionVideo.vue` (`:src="t('Video.Url')"` plus hardcoded `srcdoc` link/thumbnail), `src/content.ts` (`LangAppendixYTVideo`), and `src/locales/*.json` (`Video.Url`, not `URL`). Keep `?autoplay=1` and thumbnail ID aligned. Verify: `rg -n "youtube\.com/embed|img\.youtube\.com/vi" src/components/sections/SectionVideo.vue src/content.ts src/locales/`.
+
+## Dakota page
+
+The `/dakota/` route is its own Vue app, not the main-site content:
+
+- Video iframe: `src/DakotaApp.vue` (not `LangAppendixYTVideo`).
+- Hero copy: `src/components/dakota/DakotaScene.vue`.
+- Version data: `public/dakota-versions.json` is generated by `npm run update:image-versions`; never hand-edit. Registry mappings live in `scripts/lib/image-sbom-registry.js`.
+- Package lists/order are shared via `src/data/dakota-packages.ts` and mirror the docs major-card / release-strip orders (`ImageProductSection`, `OsReleaseCard`). Keep the homepage and Dakota card on that module.
+- Background: `DakotaApp.vue` wraps content in `ParallaxWrapper` for the shared day/night scroll effect; do not reintroduce a static `night-sky.webp` background.
+- ISO downloads: `src/data/dakota-isos.ts` (stable filename refreshed in place).
 
 ## Sources
 

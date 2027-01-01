@@ -59,6 +59,23 @@ post-mount switch; components calling `t()` in `<script setup>` to build plain
 arrays (e.g. `TopNavbar`'s link lists) capture the locale at mount, so call
 `setLocale()` **before** `mount()`.
 
+### Accessible names
+
+`text()` ignores `aria-label`, which replaces the visible text for screen
+readers and voice control. A text assertion therefore stays green while a
+control is announced by its raw locale key. Where a control has both, assert
+`attributes('aria-label') ?? text()`; prefer no `aria-label` when the visible
+text is already translated.
+
+### Programmatic focus in happy-dom
+
+happy-dom sets `document.activeElement` when `.focus()` is called on a
+non-focusable element such as `<section>` even without `tabindex="-1"`,
+whereas browsers ignore `.focus()` unless the element is focusable. When
+testing focus handoff to a section (for example in `scrollToSection`), assert
+both that `tabindex="-1"` is present before `.focus({ preventScroll: true })`
+runs and that any temporary `tabindex` is removed on `blur`.
+
 ### Scroll geometry in happy-dom
 
 Scroll handlers read `window.scrollY`, `window.innerHeight`, and
@@ -66,6 +83,17 @@ Scroll handlers read `window.scrollY`, `window.innerHeight`, and
 both branches of a scroll handler with `Object.defineProperty(...,
 { value, configurable: true })` and restore the defaults in `afterEach` so the
 overrides cannot leak into the next test.
+
+### Drag-to-scroll over links in happy-dom
+
+Synthetic `mousedown`/`mousemove`/`mouseup` events in happy-dom never start the
+browser's native HTML5 drag-and-drop on `<a href>` or `<img>` descendants, so a
+drag-to-scroll test can stay green while real browsers hijack the drag and drop
+`mouseup`. On drag-to-scroll containers that hold links (such as
+`ServerDemos.vue`), dispatch a bubbling, cancelable `dragstart` event from a
+descendant link and assert `defaultPrevented` is `true`, and assert that a
+trailing `click` is prevented after dragging past the move threshold while a
+plain click is left alone.
 
 ### CSS pseudo-selectors in test-utils
 

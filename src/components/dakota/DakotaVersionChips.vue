@@ -2,23 +2,15 @@
 import type { DakotaVersions } from '../../composables'
 import { computed, onMounted, ref } from 'vue'
 import { getDakotaVersions } from '../../composables'
+import { DAKOTA_PACKAGE_LABELS } from '../../data/dakota-packages'
 
 const props = defineProps<{
   keys?: string[]
 }>()
 
 const LABELS: Record<string, string> = {
-  'kernel': 'Kernel',
-  'gnome': 'GNOME',
-  'freedesktop-sdk': 'Freedesktop SDK',
-  'mesa': 'Mesa',
-  'bootc': 'bootc',
-  'nvidia': 'NVIDIA',
-  'systemd': 'systemd',
-  'podman': 'Podman',
-  'pipewire': 'PipeWire',
-  'flatpak': 'Flatpak',
-  'baseline': 'x86-64',
+  ...DAKOTA_PACKAGE_LABELS,
+  baseline: 'x86-64',
 }
 
 const FEATURE_KEYS = new Set(['baseline'])
@@ -40,8 +32,11 @@ const chips = computed(() => {
   if (!versions.value || versions.value.status !== 'verified') {
     return []
   }
-  return Object.entries(versions.value.packages)
-    .filter(([key]) => !props.keys || props.keys.includes(key))
+  const packages = versions.value.packages
+  const entries = props.keys
+    ? props.keys.map(key => [key, packages[key]] as const)
+    : Object.entries(packages)
+  return entries
     .filter(([, v]) => v)
     .map(([key, value]) => ({
       label: LABELS[key] ?? key,

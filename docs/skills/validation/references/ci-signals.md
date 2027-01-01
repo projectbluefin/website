@@ -62,6 +62,12 @@ ran. A real deploy failure fails both attempts and still turns the job red, so
 do not add more retries to hide one. If this error ever survives the retry,
 check githubstatus.com before touching the workflow.
 
+## A dispatched deploy does not raise a CI alert
+
+`ci-alert.yml` does not cover the `deploy.yml` run that `update-content.yml`
+dispatches with `GITHUB_TOKEN`. `update-content.yml` checks that run itself and
+fails if the deploy fails.
+
 ---
 
 Procedure and gate: [`../SKILL.md`](../SKILL.md).

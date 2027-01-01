@@ -12,11 +12,11 @@ onMounted(() => {
 <template>
   <div class="dakota-text" :class="{ 'is-loaded': isLoaded }">
     <div class="hero-tag">
-      <strong>Project Bluefin Presents&hellip;</strong>
+      <strong>Presenting</strong>
     </div>
 
     <h1 class="hero-title">
-      Dakota
+      Bluefin
     </h1>
 
     <p class="hero-desc">
@@ -49,7 +49,7 @@ onMounted(() => {
     font-weight: 400;
     font-family: Inter;
     text-transform: uppercase;
-    color: var(--color-text-light);
+    color: var(--color-bg);
     display: block;
   }
 }
@@ -64,22 +64,20 @@ onMounted(() => {
   line-height: 1;
   padding-top: 0;
   padding-left: 0;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 .hero-desc {
   font-size: 1.6rem;
   line-height: 1.6;
-  color: var(--color-text-light);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  color: var(--color-bg);
 
   a {
-    color: var(--color-blue-light);
+    color: var(--color-bg);
     font-weight: 600;
-    text-decoration: none;
+    text-decoration: underline;
 
     &:hover {
-      text-decoration: underline;
+      text-decoration: none;
     }
   }
 }

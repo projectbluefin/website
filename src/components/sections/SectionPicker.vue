@@ -4,6 +4,7 @@ import { IconDownload } from '@iconify-prerendered/vue-mdi'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getDakotaVersions, getServerVersions } from '../../composables'
+import { DAKOTA_DOCS_ORDER, DAKOTA_PACKAGE_LABELS } from '../../data/dakota-packages'
 import { SERVER_VERSIONS } from '../../data/server-versions'
 import { renderMarkdownInline } from '../../utils/markdown'
 
@@ -17,7 +18,6 @@ const { t } = useI18n<MessageSchema>({
 const dakotaVersions = ref<Awaited<ReturnType<typeof getDakotaVersions>> | null>(null)
 const serverVersions = ref<Awaited<ReturnType<typeof getServerVersions>> | null>(null)
 
-// Labels mirror DakotaVersionChips.vue so every surface names a package the same way.
 const PACKAGE_LABELS: Record<string, string> = {
   kernel: 'Kernel',
   gnome: 'GNOME',
@@ -27,21 +27,8 @@ const PACKAGE_LABELS: Record<string, string> = {
   nvidia: 'NVIDIA'
 }
 
-// Read from projectbluefin/dakota's elements/freedesktop-sdk.bst junction
-// (freedesktop-sdk-26.08*) until buildstream-sbom emits freedesktop-sdk in the SPDX.
-const DAKOTA_FSDK = '26.08'
 const DOWNLOADS_PAGE_URL = 'https://docs.projectbluefin.io/downloads/'
-
-// Kernel/init first, then graphics, then desktop. Every key here must be
-// resolvable from the image SBOM — see scripts/lib/image-sbom-registry.js.
-const DAKOTA_KEYS = [
-  'kernel',
-  'systemd',
-  'bootc',
-  'mesa',
-  'nvidia',
-  'gnome'
-]
+const SERVER_LATEST_RELEASE_URL = 'https://github.com/projectbluefin/server/releases/latest'
 
 async function loadVersions() {
   await Promise.allSettled([
@@ -76,13 +63,9 @@ const dakotaRows = computed(() => {
     return []
   }
   const packages = v.packages
-  const fdsdk = packages['freedesktop-sdk'] ?? DAKOTA_FSDK
-  return sortVersionRows([
-    { label: 'Base OS', value: `FSDK ${fdsdk}` },
-    ...DAKOTA_KEYS
-      .filter(key => packages[key])
-      .map(key => ({ label: PACKAGE_LABELS[key] ?? key, value: packages[key] }))
-  ])
+  return DAKOTA_DOCS_ORDER
+    .filter(key => packages[key])
+    .map(key => ({ label: DAKOTA_PACKAGE_LABELS[key] ?? key, value: packages[key] }))
 })
 
 const serverRows = computed(() => {
@@ -116,7 +99,7 @@ const downloads = computed(() => [
     title: t('TryBluefin.Wolves.Cards.Server'),
     description: t('TryBluefin.Wolves.Cards.ServerDescription'),
     href: '/server/',
-    releaseHref: DOWNLOADS_PAGE_URL,
+    releaseHref: SERVER_LATEST_RELEASE_URL,
     downloadLabel: t('TryBluefin.DownloadButton'),
     image: 'characters/alamosaurus.webp',
     // Compensate for transparent padding in alamosaurus.webp (3300x3000, visible height 1913).

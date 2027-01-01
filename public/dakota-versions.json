@@ -1,30 +1,31 @@
 {
-  "checkedAt": "2026-10-31T19:06:38.395Z",
+  "checkedAt": "2026-12-28T16:17:28.493Z",
   "status": "verified",
   "sources": [
     {
       "id": "dakota",
       "image": "ghcr.io/projectbluefin/dakota:stable",
-      "imageDigest": "sha256:e6346ff141f5d8c18340ed71800d312d5f929b67b3043ee71915a98f5043610f",
-      "sbomDigest": "sha256:ff83cbdf0a27cebd48b9f0f6ac849469f29532024d2090f13763e8bc191f9e97"
+      "imageDigest": "sha256:bd4383ec1da54bde2422eeed5c7a0e726565ff80834adc4895e4cb13fb98da90",
+      "sbomDigest": "sha256:81076c3070549c47061124c36eca9d031178032de0d969ab4a845abf040f438f"
     },
     {
       "id": "dakota-nvidia",
       "image": "ghcr.io/projectbluefin/dakota-nvidia:stable",
-      "imageDigest": "sha256:6408f934a21d06fad9af170e5154b1d35ff5c1490c8f692ea6f4e50b3469510d",
-      "sbomDigest": "sha256:094c90c1f531e3c935118bb393abe952c5e555c4fe86968e088894b4425bc99c"
+      "imageDigest": "sha256:f5cf38f679247efefc06eb2b76494148a365e88afad0f33f8fbb2b72ed62647e",
+      "sbomDigest": "sha256:4a98c24f1c325972d280e67caa1daf611071938ff222e370757dbb4a07ee43b7"
     }
   ],
   "packages": {
-    "kernel": "7.2.11",
-    "gnome": "51.1",
-    "mesa": "26.2.5",
-    "systemd": "262",
-    "podman": "6.1.4",
-    "pipewire": "1.6.8",
-    "flatpak": "1.18.4",
-    "bootc": "1.17.1",
-    "nvidia": "615.71.09",
+    "kernel": "7.3.9",
+    "gnome": "51.2",
+    "mesa": "26.2.8",
+    "systemd": "262.2",
+    "podman": "6.2.1",
+    "pipewire": "1.6.11",
+    "flatpak": "1.18.6",
+    "bootc": "1.17.6",
+    "tailscale": "1.106.6",
+    "nvidia": "620.85.02",
     "baseline": "x86-64-v3"
   }
 }

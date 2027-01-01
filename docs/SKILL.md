@@ -94,6 +94,7 @@ Skills define procedures. References state current production facts. Keep those
 roles separate.
 
 - [`reference/content-map.md`](reference/content-map.md)
+- [`reference/image-version-pipeline.md`](reference/image-version-pipeline.md)
 - [`reference/production-entrypoints.md`](reference/production-entrypoints.md)
 - [`reference/locale-schema.md`](reference/locale-schema.md)
 - [`reference/wolves-runtime.md`](reference/wolves-runtime.md)

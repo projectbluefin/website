@@ -29,12 +29,17 @@ const FULL_VERSIONS: DakotaVersions = {
     },
   ],
   packages: {
-    'kernel': '6.19.11',
-    'gnome': '50.0',
-    'mesa': '26.0.5',
-    'nvidia': '595.71',
-    'freedesktop-sdk': '25.08',
-    'bootc': '1.1.5',
+    kernel: '6.19.11',
+    gnome: '50.0',
+    mesa: '26.0.5',
+    systemd: '260.2',
+    podman: '5.8.2',
+    pipewire: '1.6.1',
+    flatpak: '1.16.6',
+    tailscale: '1.106.6',
+    nvidia: '595.71',
+    bootc: '1.1.5',
+    baseline: 'x86-64-v3',
   },
 }
 
@@ -54,13 +59,26 @@ describe('dakotaVersionCard.vue', () => {
     await flushPromises()
 
     const rows = wrapper.findAll('.version-row')
-    // The fixture has exactly 6 known packages — an exact count catches
-    // off-by-one and filter regressions that a loose bound would hide.
-    expect(rows).toHaveLength(6)
-    expect(rows.map(r => r.get('.version-label').text())).toContain('Kernel')
-    expect(rows.map(r => r.get('.version-label').text())).toContain('GNOME')
+    // Docs major-component order, with unknown packages filtered out.
+    expect(rows.map(r => r.get('.version-label').text())).toEqual([
+      'Kernel',
+      'NVIDIA',
+      'GNOME',
+      'Mesa',
+      'systemd',
+      'bootc',
+    ])
     expect(rows.find(r => r.get('.version-label').text() === 'Kernel')!
       .get('.version-value').text()).toBe('6.19.11')
+
+    const chips = wrapper.findAll('.version-chip')
+    expect(chips.map(c => c.get('.chip-label').text())).toEqual([
+      'Podman',
+      'PipeWire',
+      'Flatpak',
+      'Tailscale',
+      'x86-64',
+    ])
   })
 
   it('renders download entries from the committed ISO list', async () => {
@@ -81,6 +99,10 @@ describe('dakotaVersionCard.vue', () => {
     expect(firstChecksum.attributes('href')).toBe(`https://projectbluefin.dev/${first.filename}-CHECKSUM`)
 
     expect(entries[0].get('.entry-filename').text()).toBe(first.filename)
+  })
+
+  it('links the stable installer, not a retired Alpha file', () => {
+    expect(DAKOTA_ISOS.map(iso => iso.filename)).toEqual(['bluefin-stable-x86_64.iso'])
   })
 
   it('ignores a stale isos field left in cached dakota-versions.json', async () => {

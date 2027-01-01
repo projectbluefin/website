@@ -15,10 +15,12 @@ import { describe, expect, it } from 'vitest'
 const WORKFLOW_PATH = resolve(process.cwd(), '.github/workflows/update-content.yml')
 
 interface WorkflowStep {
+  id?: string
   name?: string
   uses?: string
   run?: string
   with?: Record<string, string>
+  env?: Record<string, string>
 }
 
 interface WorkflowJob {
@@ -29,8 +31,10 @@ interface WorkflowJob {
 interface Workflow {
   on?: {
     schedule?: { cron?: string }[]
+    repository_dispatch?: { types?: string[] }
     [key: string]: unknown
   }
+  concurrency?: { 'group'?: string, 'cancel-in-progress'?: boolean }
   permissions?: Record<string, string>
   jobs?: Record<string, WorkflowJob>
 }
@@ -54,9 +58,10 @@ function getActionSteps(workflow: Workflow): WorkflowStep[] {
 describe('update-content.yml workflow policy', () => {
   const workflow = loadWorkflow()
 
-  it('triggers on dakota-release dispatch without a cron schedule and serializes runs', () => {
+  it('triggers on dakota-release and server-release dispatches without a cron schedule and serializes runs', () => {
     expect(workflow.on?.schedule).toBeUndefined()
     expect(workflow.on?.repository_dispatch?.types).toContain('dakota-release')
+    expect(workflow.on?.repository_dispatch?.types).toContain('server-release')
     expect(workflow.concurrency).toEqual({
       'group': 'update-live-data',
       'cancel-in-progress': false,
@@ -133,6 +138,17 @@ describe('update-content.yml workflow policy', () => {
     const installStep = steps.find(s => s.name === 'Install dependencies')
     expect(installStep, 'Install dependencies step not found').toBeDefined()
     expect(installStep?.run).toBe('npm ci')
+  })
+
+  it('fails the run when the dispatched deployment fails', () => {
+    const steps = getAllSteps(workflow)
+    const deploy = steps.find(s => s.name === 'Trigger deployment')
+    expect(deploy?.id, 'Trigger deployment step must have id deploy').toBe('deploy')
+    const check = steps.findIndex(s => s.name === 'Check the dispatched deployment')
+    expect(check).toBeGreaterThanOrEqual(0)
+    expect(check).toBeLessThan(steps.findIndex(s => s.name === 'Create issue on failure'))
+    expect(steps[check]!.env?.RUN_ID).toContain('steps.deploy.outputs.run_id')
+    expect(steps[check]!.run).toContain('exit 1')
   })
 })
 
