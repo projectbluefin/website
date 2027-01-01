@@ -501,6 +501,10 @@ export function useDualBufferPlayer(options: DualBufferOptions) {
         swapOutgoingSide = null
         cueNext(fromSide, store.segmentIndex + 1)
         swapping = false
+        // A refused video has no clock or ENDED event to trigger the next boundary.
+        if (sides[toSide].failed) {
+          beginSwap()
+        }
       })
     }
 
@@ -840,7 +844,12 @@ export function useDualBufferPlayer(options: DualBufferOptions) {
               return
             }
             // Skip an unplayable segment instead of stalling the whole cinematic.
-            if (side === activeSide.value) {
+            if (side === activeSide.value && started.value) {
+              if (resolveStart) {
+                // A refused opener cannot confirm its first frame or start the poller.
+                startPolling()
+              }
+              awaitingOpeningFrame = false
               resolveStart?.()
               resolveStart = null
               beginSwap()
