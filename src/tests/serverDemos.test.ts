@@ -17,8 +17,8 @@ function mountDemos() {
       stubs: {
         // The two panel components have their own suites; stubbing keeps this
         // file focused on the carousel and drag behaviour.
-        ServerHighlights: { template: '<div class="stub-highlights" />' },
-        ServerFeatures: { template: '<div class="stub-features" />' },
+        ServerHighlights: { template: '<div class="stub-highlights"><a class="stub-link" href="https://example.test/highlights">Highlight</a></div>' },
+        ServerFeatures: { template: '<div class="stub-features"><a class="stub-link" href="https://example.test/features">Feature</a></div>' },
       },
     },
   })
@@ -214,5 +214,142 @@ describe('serverDemos.vue', () => {
     // No pending work may survive the component.
     expect(vi.getTimerCount()).toBe(0)
     removeSpy.mockRestore()
+  })
+
+  it('cancels native browser dragstart from links inside both scrollable panels', async () => {
+    const wrapper = mountDemos()
+    const tabs = wrapper.findAll('.tabs-container button')
+
+    for (const tabIndex of [3, 4]) {
+      await tabs[tabIndex].trigger('click')
+      const link = wrapper.get('.stub-link').element as HTMLAnchorElement
+      const dragStartEvent = new Event('dragstart', { bubbles: true, cancelable: true })
+      link.dispatchEvent(dragStartEvent)
+      expect(dragStartEvent.defaultPrevented).toBe(true)
+    }
+
+    wrapper.unmount()
+  })
+
+  it('suppresses the trailing click on a card after dragging beyond the threshold', async () => {
+    const wrapper = mountDemos()
+    await wrapper.findAll('.tabs-container button')[4].trigger('click')
+
+    const inner = wrapper.get('.img-wrap-inner')
+    const el = inner.element as HTMLElement
+    const link = wrapper.get('.stub-link')
+    el.scrollTop = 20
+
+    await link.trigger('mousedown', { button: 0, clientX: 50, clientY: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50, clientY: 70 }))
+    expect(el.scrollTop).toBe(50)
+
+    document.dispatchEvent(new MouseEvent('mouseup'))
+
+    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.element.dispatchEvent(clickEvent)
+    expect(clickEvent.defaultPrevented).toBe(true)
+
+    wrapper.unmount()
+  })
+
+  it('still suppresses the click when the pointer drags away and returns before release', async () => {
+    const wrapper = mountDemos()
+    await wrapper.findAll('.tabs-container button')[4].trigger('click')
+
+    const link = wrapper.get('.stub-link')
+    await link.trigger('mousedown', { button: 0, clientX: 50, clientY: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50, clientY: 60 }))
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50, clientY: 100 }))
+    document.dispatchEvent(new MouseEvent('mouseup'))
+
+    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.element.dispatchEvent(clickEvent)
+    expect(clickEvent.defaultPrevented).toBe(true)
+
+    wrapper.unmount()
+  })
+
+  it('allows a plain click or slight pointer jitter to open a card link', async () => {
+    const wrapper = mountDemos()
+    await wrapper.findAll('.tabs-container button')[4].trigger('click')
+
+    const link = wrapper.get('.stub-link')
+    await link.trigger('mousedown', { button: 0, clientX: 50, clientY: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 52, clientY: 102 }))
+    document.dispatchEvent(new MouseEvent('mouseup'))
+
+    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.element.dispatchEvent(clickEvent)
+    expect(clickEvent.defaultPrevented).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('clears click suppression on the next turn if release happens outside the panel', async () => {
+    const wrapper = mountDemos()
+    await wrapper.findAll('.tabs-container button')[4].trigger('click')
+
+    const link = wrapper.get('.stub-link')
+    await link.trigger('mousedown', { button: 0, clientX: 50, clientY: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50, clientY: 60 }))
+    document.dispatchEvent(new MouseEvent('mouseup'))
+
+    // Release outside the panel produces no click on .img-wrap-inner; once the
+    // turn ends, a later keyboard-triggered click must not be swallowed.
+    vi.advanceTimersByTime(0)
+
+    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.element.dispatchEvent(clickEvent)
+    expect(clickEvent.defaultPrevented).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('leaves no pending timers when unmounted mid-drag', async () => {
+    const wrapper = mountDemos()
+    await wrapper.findAll('.tabs-container button')[4].trigger('click')
+
+    const link = wrapper.get('.stub-link')
+    await link.trigger('mousedown', { button: 0, clientX: 50, clientY: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50, clientY: 60 }))
+
+    wrapper.unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('prevents link drags and post-drag clicks on real ServerFeatures cards and ServerHighlights titles', async () => {
+    const wrapper = mount(ServerDemos)
+    const tabs = wrapper.findAll('.tabs-container button')
+
+    const panels = [
+      [3, '.server-highlights a.brand-title'],
+      [4, '.server-features a.app-card'],
+    ] as const
+    for (const [tabIndex, selector] of panels) {
+      await tabs[tabIndex].trigger('click')
+      const link = wrapper.get(selector)
+
+      const dragStartEvent = new Event('dragstart', { bubbles: true, cancelable: true })
+      link.element.dispatchEvent(dragStartEvent)
+      expect(dragStartEvent.defaultPrevented).toBe(true)
+
+      await link.trigger('mousedown', { button: 0, clientX: 40, clientY: 120 })
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 40, clientY: 80 }))
+      document.dispatchEvent(new MouseEvent('mouseup'))
+
+      const draggedClick = new MouseEvent('click', { bubbles: true, cancelable: true })
+      link.element.dispatchEvent(draggedClick)
+      expect(draggedClick.defaultPrevented).toBe(true)
+
+      await link.trigger('mousedown', { button: 0, clientX: 40, clientY: 120 })
+      document.dispatchEvent(new MouseEvent('mouseup'))
+
+      const plainClick = new MouseEvent('click', { bubbles: true, cancelable: true })
+      link.element.dispatchEvent(plainClick)
+      expect(plainClick.defaultPrevented).toBe(false)
+    }
+
+    wrapper.unmount()
   })
 })

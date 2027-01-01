@@ -84,6 +84,17 @@ both branches of a scroll handler with `Object.defineProperty(...,
 { value, configurable: true })` and restore the defaults in `afterEach` so the
 overrides cannot leak into the next test.
 
+### Drag-to-scroll over links in happy-dom
+
+Synthetic `mousedown`/`mousemove`/`mouseup` events in happy-dom never start the
+browser's native HTML5 drag-and-drop on `<a href>` or `<img>` descendants, so a
+drag-to-scroll test can stay green while real browsers hijack the drag and drop
+`mouseup`. On drag-to-scroll containers that hold links (such as
+`ServerDemos.vue`), dispatch a bubbling, cancelable `dragstart` event from a
+descendant link and assert `defaultPrevented` is `true`, and assert that a
+trailing `click` is prevented after dragging past the move threshold while a
+plain click is left alone.
+
 ### CSS pseudo-selectors in test-utils
 
 This repo's tests run in **happy-dom** (`vite.config.ts` →
