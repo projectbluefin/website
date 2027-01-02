@@ -28,8 +28,6 @@ jobs:
         run: npm run check:docs
       - run: npm run lint
       - run: npm run typecheck
-      - name: Install playlist test dependency
-        run: sudo apt-get update && sudo apt-get install --yes yt-dlp
       - run: npm run test:run -- --coverage
       - run: npm run build
 
