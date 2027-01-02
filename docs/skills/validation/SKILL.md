@@ -148,6 +148,15 @@ npm run build
 
 ## Verification
 
+For playlist dependency changes in website CI, check the live metadata audit's
+skip condition and the workflow's remaining uses of `yt-dlp`. The audit is a
+manual check and skips when `CI` is set, so the unit-test job does not need
+`yt-dlp` to run the playlist tests.
+
+```bash
+git grep -n -e 'skipIf.*hasYtDlp' -e 'yt-dlp' -- .github/workflows/ci.yml src/tests/wolvesBackCatalogue.test.ts
+```
+
 Check the installed dependency paths with `npm ls ws katex`.
 
 For locale-bundle inventory changes, keep every supported locale in
