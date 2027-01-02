@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { load } from 'js-yaml'
 import { describe, expect, it } from 'vitest'
 
@@ -324,6 +324,28 @@ describe('update-content.yml restores the previous live data', () => {
     expect(reconcileIndex, 'a step must restore the committed dakota-versions.json').toBeGreaterThanOrEqual(0)
     expect(reconcileIndex, 'the dakota-versions restore must run after cache restore').toBeGreaterThan(restoreIndex)
     expect(reconcileIndex, 'the dakota-versions restore must run before update:image-versions').toBeLessThan(updateVersionsIndex)
+  })
+})
+
+// Without an explicit release the installer picks its own default, which lags
+// behind cosign's security releases. Nothing else in CI would notice.
+describe('cosign release is chosen explicitly', () => {
+  const WORKFLOWS_DIR = resolve(process.cwd(), '.github/workflows')
+  const installs: { file: string, release?: string }[] = []
+  for (const file of readdirSync(WORKFLOWS_DIR).filter(name => /\.ya?ml$/.test(name))) {
+    const workflow = load(readFileSync(join(WORKFLOWS_DIR, file), 'utf8')) as Workflow
+    for (const step of getActionSteps(workflow)) {
+      if (step.uses!.startsWith('sigstore/cosign-installer@')) {
+        installs.push({ file, release: step.with?.['cosign-release'] })
+      }
+    }
+  }
+
+  it('names an exact cosign-release at every cosign-installer step', () => {
+    expect(installs.length, 'no cosign-installer step found').toBeGreaterThan(0)
+    for (const { file, release } of installs) {
+      expect(release ?? '', `${file}: cosign-installer needs an exact cosign-release`).toMatch(/^v\d+\.\d+\.\d+$/)
+    }
   })
 })
 

@@ -202,6 +202,13 @@ export function verifyImageProvenance(imageAtDigest, policy, run = execFileSync)
  * published version claims is trusted merely because the registry listed it
  * next to a well-signed image.
  *
+ * cosign reads one signature format per run: by default a sigstore bundle
+ * attached to the artifact hides an older `.sig` signature, and
+ * `--new-bundle-format=false` hides the bundle. When the default run rejects
+ * the signature, one more run looks at the older format under the identical
+ * identity, issuer, and digest. A tooling failure on either run is never a
+ * verdict on the signature, so it aborts.
+ *
  * @param {string} repository - image repository without tag/digest
  * @param {string} digest - sha256:... digest of the SPDX referrer manifest
  * @param {{ certificateIdentityRegexp: string, certificateOidcIssuer: string }} policy
@@ -209,6 +216,39 @@ export function verifyImageProvenance(imageAtDigest, policy, run = execFileSync)
  */
 export function verifySbomSignature(repository, digest, policy, run = execFileSync) {
   const ref = `${repository}@${digest}`
+  const rejection = attemptSbomSignature(ref, policy, [], run)
+  if (rejection == null) {
+    return { signed: true }
+  }
+
+  let legacyRejection
+  try {
+    legacyRejection = attemptSbomSignature(ref, policy, ['--new-bundle-format=false'], run)
+  }
+  catch (err) {
+    if (err instanceof ToolingError) {
+      throw new ToolingError(err.code, err.tool, `${err.message}\nThe default signature format was rejected before this: ${rejection}`)
+    }
+    throw err
+  }
+  if (legacyRejection == null) {
+    return { signed: true }
+  }
+  throw new EvidenceError('invalid-sbom-signature', ref, `SPDX referrer signature verification failed for ${ref}: ${rejection}\nThe older signature format was rejected too: ${legacyRejection}`)
+}
+
+/**
+ * Run `cosign verify` once against a digest reference.
+ *
+ * @param {string} ref - repository@sha256:... reference
+ * @param {{ certificateIdentityRegexp: string, certificateOidcIssuer: string }} policy
+ * @param {string[]} formatArgs - signature format flags only
+ * @param {Function} run - execFileSync-compatible function
+ * @returns {string|null} null when the signature verified, otherwise why cosign
+ *   rejected it
+ * @throws {ToolingError} when cosign could not look
+ */
+function attemptSbomSignature(ref, policy, formatArgs, run) {
   try {
     run('cosign', [
       'verify',
@@ -216,9 +256,10 @@ export function verifySbomSignature(repository, digest, policy, run = execFileSy
       policy.certificateIdentityRegexp,
       '--certificate-oidc-issuer',
       policy.certificateOidcIssuer,
+      ...formatArgs,
       ref,
     ], { encoding: 'utf8' })
-    return { signed: true }
+    return null
   }
   catch (err) {
     const tooling = classifyToolFailure(err, 'cosign')
@@ -228,8 +269,7 @@ export function verifySbomSignature(repository, digest, policy, run = execFileSy
     if (describesAbsence(err)) {
       throw new ToolingError('registry-unavailable', 'cosign', `registry rejected the cosign request for ${ref}: ${failureText(err)}`)
     }
-    const msg = failureText(err)
-    throw new EvidenceError('invalid-sbom-signature', ref, `SPDX referrer signature verification failed for ${ref}: ${msg}`)
+    return failureText(err)
   }
 }
 
