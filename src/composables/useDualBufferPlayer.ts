@@ -600,6 +600,12 @@ export function useDualBufferPlayer(options: DualBufferOptions) {
         swapOutgoingSide = null
         cueNext(fromSide, target + 1)
         swapping = false
+        // Same as the natural handoff: a refused video cannot trigger the next boundary.
+        if (sides[toSide].failed) {
+          // Nor can it confirm an opening frame, if the skip landed during startup.
+          awaitingOpeningFrame = false
+          beginSwap()
+        }
       })
     }
 

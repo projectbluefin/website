@@ -1338,6 +1338,42 @@ describe('useDualBufferPlayer', () => {
       }
     })
 
+    it.each([
+      {
+        segmentCount: 3,
+        expectedIndex: 2,
+        finished: false
+      },
+      {
+        segmentCount: 2,
+        expectedIndex: 1,
+        finished: true
+      },
+    ])('advances past a refused video reached by Next in a $segmentCount-segment show', async ({ segmentCount, expectedIndex, finished }) => {
+      const store = useCinematicStore()
+      store.segments = store.segments.slice(0, segmentCount)
+      FakePlayer.failingVideoIds = new Set([store.segments[1].youtubeId])
+
+      const player = await startPlayer()
+      const [playerA, playerB] = FakePlayer.instances
+      player.skip(1)
+      expect(store.pendingSegmentIndex).toBe(1)
+      vi.advanceTimersByTime(store.crossfadeMsAt(1) + 32)
+      vi.advanceTimersByTime(store.crossfadeMsAt(expectedIndex) + 32)
+
+      expect(store.segmentIndex).toBe(expectedIndex)
+      expect(store.finished).toBe(finished)
+      expect(store.crossfading).toBe(false)
+      const onAir = player.activeSide.value === 'a'
+        ? playerA
+        : playerB
+      expect(onAir.playing).toBe(!finished)
+      if (!finished) {
+        expect(onAir.getVideoData().video_id).toBe(store.segments[expectedIndex].youtubeId)
+        expect(onAir.muted).toBe(false)
+      }
+    })
+
     it('starts the clock on the next playable segment when the opener is refused', async () => {
       const store = useCinematicStore()
       FakePlayer.failingVideoIds = new Set([store.segments[0].youtubeId])
