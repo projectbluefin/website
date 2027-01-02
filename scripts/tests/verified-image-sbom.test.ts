@@ -296,11 +296,31 @@ describe('verifySbomSignature', () => {
     })
 
     it.each([
-      ['a missing binary', spawnEnoent('cosign'), 'tool-missing'],
-      ['a timeout', withStderr('cosign failed', 'context deadline exceeded'), 'tool-timeout'],
-      ['a throttled registry', withStderr('cosign failed', '429 Too Many Requests'), 'registry-unavailable'],
-      ['an absent manifest', withStderr('cosign failed', 'manifest unknown: not found'), 'registry-unavailable'],
-      ['a lost connection', withStderr('cosign failed', 'dial tcp: connection refused'), 'transport'],
+      [
+        'a missing binary',
+        spawnEnoent('cosign'),
+        'tool-missing'
+      ],
+      [
+        'a timeout',
+        withStderr('cosign failed', 'context deadline exceeded'),
+        'tool-timeout'
+      ],
+      [
+        'a throttled registry',
+        withStderr('cosign failed', '429 Too Many Requests'),
+        'registry-unavailable'
+      ],
+      [
+        'an absent manifest',
+        withStderr('cosign failed', 'manifest unknown: not found'),
+        'registry-unavailable'
+      ],
+      [
+        'a lost connection',
+        withStderr('cosign failed', 'dial tcp: connection refused'),
+        'transport'
+      ],
     ])('blocks on %s without a second run', (_label, error, code) => {
       const run = cosignAnswers(error)
       expect(failureOf(run)).toMatchObject({ name: 'ToolingError', code, tool: 'cosign' })
@@ -308,9 +328,21 @@ describe('verifySbomSignature', () => {
     })
 
     it.each([
-      ['a throttled registry', withStderr('cosign failed', '503 Service Unavailable'), 'registry-unavailable'],
-      ['an absent manifest', withStderr('cosign failed', 'manifest unknown: not found'), 'registry-unavailable'],
-      ['a timeout', withStderr('cosign failed', 'context deadline exceeded'), 'tool-timeout'],
+      [
+        'a throttled registry',
+        withStderr('cosign failed', '503 Service Unavailable'),
+        'registry-unavailable'
+      ],
+      [
+        'an absent manifest',
+        withStderr('cosign failed', 'manifest unknown: not found'),
+        'registry-unavailable'
+      ],
+      [
+        'a timeout',
+        withStderr('cosign failed', 'context deadline exceeded'),
+        'tool-timeout'
+      ],
     ])('blocks on %s during the second run and keeps the first reason', (_label, error, code) => {
       const run = cosignAnswers(withStderr('cosign failed', wrongSigner), error)
       const failure = failureOf(run)
