@@ -49,3 +49,16 @@ cosign sign <repository>@<sbomDigest>
 ```
 This puts a verifiable signature on the referrer manifest itself, verified
 with `cosign verify`.
+
+## Signature formats
+
+`cosign verify` reads one format per run. By default, a sigstore bundle attached
+to the artifact hides an older `.sig` signature; `--new-bundle-format=false`
+reads only the `.sig`. `verifySbomSignature` therefore runs the default first
+and, only when that run rejects the signature, once more with the flag and the
+same identity, issuer, and digest. It reports `invalid-sbom-signature` only when
+both runs reject. A `ToolingError` on either run aborts; it is never retried
+and never counts as a rejection.
+
+Every `cosign-installer` step must set `cosign-release`. The installer's own
+default lags behind cosign's security releases.

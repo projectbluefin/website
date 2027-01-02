@@ -220,6 +220,106 @@ describe('verifySbomSignature', () => {
     expect(() => verifySbomSignature('ghcr.io/projectbluefin/dakota', SBOM_DIGEST, policy, run))
       .toThrow(expect.objectContaining({ name: 'ToolingError', code: 'tool-missing' }))
   })
+
+  describe('signature formats', () => {
+    const repository = 'ghcr.io/projectbluefin/dakota'
+    const defaultArgs = [
+      'verify',
+      '--certificate-identity-regexp',
+      policy.certificateIdentityRegexp,
+      '--certificate-oidc-issuer',
+      policy.certificateOidcIssuer,
+      `${repository}@${SBOM_DIGEST}`,
+    ]
+    const olderFormatArgs = [
+      ...defaultArgs.slice(0, -1),
+      '--new-bundle-format=false',
+      defaultArgs.at(-1),
+    ]
+    const wrongSigner = 'no matching signatures: none of the expected identities matched what was in the certificate, got subjects [https://github.com/attacker/evil/.github/workflows/build.yml@refs/heads/main]'
+
+    /** Answer each cosign run in order: null verifies, an error is thrown. */
+    function cosignAnswers(...answers: (Error | null)[]) {
+      const run = vi.fn()
+      for (const answer of answers) {
+        run.mockImplementationOnce(() => {
+          if (answer != null) {
+            throw answer
+          }
+          return ''
+        })
+      }
+      // A run nobody planned for must not count as a verified signature.
+      run.mockImplementation(() => {
+        throw new Error('unexpected extra cosign run')
+      })
+      return run
+    }
+
+    function verify(run: ReturnType<typeof cosignAnswers>) {
+      return verifySbomSignature(repository, SBOM_DIGEST, policy, run)
+    }
+
+    function failureOf(run: ReturnType<typeof cosignAnswers>): Error {
+      try {
+        verify(run)
+      }
+      catch (err) {
+        return err as Error
+      }
+      throw new Error('expected the verification to fail')
+    }
+
+    it('accepts the new format on the first run', () => {
+      const run = cosignAnswers(null)
+      expect(verify(run)).toEqual({ signed: true })
+      expect(run.mock.calls.map(call => call[1])).toEqual([defaultArgs])
+    })
+
+    it('accepts the older format on the second run under the same identity, issuer, and digest', () => {
+      const run = cosignAnswers(withStderr('cosign failed', 'no matching attestations: bundle rejected'), null)
+      expect(verify(run)).toEqual({ signed: true })
+      expect(run.mock.calls.map(call => call[0])).toEqual(['cosign', 'cosign'])
+      expect(run.mock.calls.map(call => call[1])).toEqual([defaultArgs, olderFormatArgs])
+    })
+
+    it('refuses the wrong signer in both formats and reports both reasons', () => {
+      const run = cosignAnswers(
+        withStderr('cosign failed', wrongSigner),
+        withStderr('cosign failed', 'no signatures found'),
+      )
+      const failure = failureOf(run)
+      expect(failure).toMatchObject({ name: 'EvidenceError', code: 'invalid-sbom-signature' })
+      expect(failure.message).toContain(wrongSigner)
+      expect(failure.message).toContain('no signatures found')
+      expect(run.mock.calls.map(call => call[1])).toEqual([defaultArgs, olderFormatArgs])
+    })
+
+    it.each([
+      ['a missing binary', spawnEnoent('cosign'), 'tool-missing'],
+      ['a timeout', withStderr('cosign failed', 'context deadline exceeded'), 'tool-timeout'],
+      ['a throttled registry', withStderr('cosign failed', '429 Too Many Requests'), 'registry-unavailable'],
+      ['an absent manifest', withStderr('cosign failed', 'manifest unknown: not found'), 'registry-unavailable'],
+      ['a lost connection', withStderr('cosign failed', 'dial tcp: connection refused'), 'transport'],
+    ])('blocks on %s without a second run', (_label, error, code) => {
+      const run = cosignAnswers(error)
+      expect(failureOf(run)).toMatchObject({ name: 'ToolingError', code, tool: 'cosign' })
+      expect(run).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      ['a throttled registry', withStderr('cosign failed', '503 Service Unavailable'), 'registry-unavailable'],
+      ['an absent manifest', withStderr('cosign failed', 'manifest unknown: not found'), 'registry-unavailable'],
+      ['a timeout', withStderr('cosign failed', 'context deadline exceeded'), 'tool-timeout'],
+    ])('blocks on %s during the second run and keeps the first reason', (_label, error, code) => {
+      const run = cosignAnswers(withStderr('cosign failed', wrongSigner), error)
+      const failure = failureOf(run)
+      expect(failure).toMatchObject({ name: 'ToolingError', code, tool: 'cosign' })
+      expect(failure.message).toContain(error.stderr)
+      expect(failure.message).toContain(wrongSigner)
+      expect(run).toHaveBeenCalledTimes(2)
+    })
+  })
 })
 
 describe('pullSpdxReferrer', () => {
@@ -619,8 +719,8 @@ describe('collectVerifiedImageSbom — publisher identity', () => {
     const run = vi.fn()
       .mockReturnValueOnce(JSON.stringify({ digest: DAKOTA_DIGEST }))
       .mockReturnValueOnce(JSON.stringify(dakotaDiscovery))
-      .mockReturnValueOnce('') // provenance verifies
-      .mockImplementationOnce(() => {
+      .mockReturnValueOnce('') // provenance verifies, then both signature formats are refused
+      .mockImplementation(() => {
         throw identityFailure
       })
 
